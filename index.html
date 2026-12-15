@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AKS Finance — SCAMP Reconciliation</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+:root{--teal:#2A6B70;--teal-dark:#1A3A3F;--teal-deeper:#0F2428;--teal-light:#3D8C91;--teal-mid:#1E4A50;--lime:#C8F53C;--lime-dark:#A8D028;--bg:#F0F4F4;--surface:#FFFFFF;--surface2:#E8EEEE;--border:#D0DADB;--border2:#B0C4C6;--text:#0F2428;--text2:#3A5C60;--text3:#7A9598;--green:#1E6B3F;--green-bg:#D8F5E5;--amber:#7A5010;--amber-bg:#FDF0DC;--red:#8B2020;--red-bg:#FCEAEA;--orange:#7A3E0A;--orange-bg:#FEF0E0;--blue:#1B5A8A;--blue-bg:#D8EEF5;--mono:'DM Mono',monospace;--sans:'Poppins',sans-serif;--radius:8px;--radius-lg:14px;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);font-size:13px;line-height:1.5;min-height:100vh}
+header{background:var(--teal-deeper);color:#fff;padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:52px;border-bottom:3px solid var(--lime);gap:12px}
+.logo{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.ldot{width:7px;height:7px;border-radius:50%;background:var(--lime);flex-shrink:0}
+.logo span{font-weight:300;opacity:.55;font-size:11px;margin-left:2px}
+.pf-switch{display:flex;background:rgba(255,255,255,.08);border-radius:20px;padding:3px}
+.pf-switch button{padding:4px 14px;font-size:10px;font-family:var(--sans);font-weight:600;border:none;border-radius:17px;cursor:pointer;background:transparent;color:rgba(200,245,60,.7);letter-spacing:.02em;transition:all .15s;white-space:nowrap}
+.pf-switch button.on{background:var(--lime);color:var(--teal-deeper)}
+.savebar{background:var(--teal-mid);border-bottom:1px solid rgba(255,255,255,.08);padding:0 20px;height:36px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hbtn{padding:3px 11px;font-size:9px;font-family:var(--sans);font-weight:500;border-radius:20px;cursor:pointer;border:1px solid rgba(200,245,60,.3);background:transparent;color:rgba(200,245,60,.8);white-space:nowrap;transition:all .15s;position:relative;overflow:hidden}
+.hbtn:hover{background:rgba(200,245,60,.12);color:var(--lime)}
+.hbtn.clr{border-color:rgba(255,140,140,.3);color:rgba(255,160,160,.8)}
+.hbtn input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.hm{font-size:9px;color:rgba(255,255,255,.4);font-family:var(--mono)}
+.shell{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 91px)}
+nav{background:var(--teal-dark);padding:16px 0;position:sticky;top:91px;height:calc(100vh - 91px);overflow-y:auto}
+.ns{padding:0 16px 4px;font-size:8px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(200,245,60,.45);margin-top:16px}
+.ns:first-child{margin-top:0}
+.ni{display:flex;align-items:center;gap:8px;padding:7px 16px;font-size:11px;color:rgba(255,255,255,.55);cursor:pointer;border-left:3px solid transparent;transition:all .15s}
+.ni:hover{color:rgba(255,255,255,.9);background:rgba(255,255,255,.06)}
+.ni.on{color:#fff;border-left-color:var(--lime);background:rgba(200,245,60,.1);font-weight:600}
+.ndot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.2);flex-shrink:0}
+.ni.on .ndot{background:var(--lime)}
+.nc{margin-left:auto;background:rgba(200,245,60,.15);color:var(--lime);font-size:8px;font-family:var(--mono);padding:1px 6px;border-radius:10px;font-weight:600}
+.nc.warn{background:rgba(240,160,80,.25);color:#ffc890}
+main{padding:24px;overflow-x:hidden;min-width:0}
+.panel{display:none}.panel.on{display:block}
+.pt{font-size:20px;font-weight:700;margin-bottom:3px;color:var(--teal-deeper)}
+.ps{font-size:11px;color:var(--text2);margin-bottom:18px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(42,107,112,.05)}
+.ct{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ct .sp{flex:1}
+label{font-size:10px;font-weight:500;color:var(--text2)}
+input[type=text],input[type=number],select{padding:6px 10px;font-size:11px;font-family:var(--sans);border:1.5px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text);outline:none}
+input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(42,107,112,.08)}
+.btn{padding:7px 16px;font-size:11px;font-family:var(--sans);font-weight:600;border:1.5px solid var(--border2);border-radius:20px;cursor:pointer;background:var(--surface);color:var(--teal);white-space:nowrap;transition:all .15s}
+.btn:hover{background:var(--surface2);border-color:var(--teal)}
+.btn:disabled{opacity:.45;cursor:default}
+.bp{background:var(--teal);color:#fff;border-color:var(--teal)}.bp:hover{background:var(--teal-light)}
+.blime{background:var(--lime);color:var(--teal-deeper);border-color:var(--lime-dark);font-weight:700}.blime:hover{background:var(--lime-dark)}
+.bsm{padding:4px 12px;font-size:10px}
+.bgh{border-color:transparent;color:var(--text2)}
+.bdn{background:var(--red-bg);color:var(--red);border-color:var(--red-bg)}
+.brow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.met{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-lg);padding:12px 14px;position:relative;overflow:hidden}
+.met::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--teal)}
+.met .ml{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:4px}
+.met .mv{font-size:19px;font-weight:700;line-height:1.15;color:var(--teal-deeper);font-variant-numeric:tabular-nums}
+.met .ms{font-size:10px;color:var(--text3);margin-top:2px;font-family:var(--mono)}
+.met.la::before{background:var(--lime)}.met.la .mv{color:var(--green)}
+.met.fa::before{background:#f0a050}.met.fa .mv{color:var(--orange)}
+.tw{overflow:auto;max-height:70vh;border:1px solid var(--border);border-radius:var(--radius)}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{text-align:left;padding:7px 10px;border-bottom:2px solid var(--teal);font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--teal);background:var(--surface2);white-space:nowrap;position:sticky;top:0;z-index:1}
+th.r,td.r{text-align:right}
+td{padding:6px 10px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:top;font-variant-numeric:tabular-nums}
+tr:hover td{background:var(--surface2)}
+tr.ready td{background:#EEF9E6}
+tr.tot td{font-weight:700;background:var(--surface2);border-top:2px solid var(--teal)}
+.mono{font-family:var(--mono);font-size:10px}
+.small{font-size:10px;color:var(--text2)}
+.wrap{white-space:normal;min-width:180px}
+.nw{white-space:nowrap}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600;white-space:nowrap}
+.bg{background:var(--green-bg);color:var(--green)}.bb{background:var(--blue-bg);color:var(--blue)}.ba{background:var(--amber-bg);color:var(--amber)}.bgr{background:var(--surface2);color:var(--text2)}.br{background:var(--red-bg);color:var(--red)}.bl{background:var(--lime);color:var(--teal-deeper)}
+.nb{background:rgba(42,107,112,.07);border:1.5px solid rgba(42,107,112,.2);border-radius:var(--radius);padding:10px 14px;font-size:11px;color:var(--teal-dark);line-height:1.6;margin-bottom:12px}
+.wb{background:var(--orange-bg);border:1.5px solid #f0c090;border-radius:var(--radius);padding:10px 14px;font-size:11px;color:var(--orange);line-height:1.6;margin-bottom:12px}
+.okb{background:var(--green-bg);border:1.5px solid #84e1bc;border-radius:var(--radius);padding:10px 14px;font-size:11px;color:var(--green);line-height:1.6;margin-bottom:12px}
+.fbar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.empty{text-align:center;padding:24px;color:var(--text3);font-size:11px}
+.upload-zone{display:flex;align-items:center;gap:16px;padding:18px 22px;background:var(--surface2);border-radius:var(--radius-lg);border:2px dashed var(--border2);margin-bottom:10px;flex-wrap:wrap;position:relative;cursor:pointer;transition:all .15s}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--teal);background:rgba(42,107,112,.06)}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.upload-zone .ui{flex:1;min-width:200px}
+.upload-zone strong{font-size:13px;font-weight:600;color:var(--teal-deeper);display:block;margin-bottom:2px}
+.upload-zone span{font-size:11px;color:var(--text3)}
+.ubtn{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;background:var(--teal);color:#fff;border-radius:var(--radius-lg);font-size:12px;font-weight:600;pointer-events:none}
+.ubtn i{width:26px;height:26px;border-radius:50%;background:var(--lime);color:var(--teal-deeper);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700}
+.filelist{font-size:10px;color:var(--text2);font-family:var(--mono);line-height:1.7}
+.map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 14px;margin-top:8px}
+.map-grid label{display:block;margin-bottom:2px}
+.map-grid select{width:100%}
+.cash{width:96px;text-align:right;background:#FFFBD6;border-color:#E8D97A}
+.chk0{color:var(--green);font-weight:600}.chkx{color:var(--red);font-weight:700}
+.gs{display:flex;gap:12px;margin-bottom:14px}
+.gn{width:26px;height:26px;border-radius:50%;background:var(--teal);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.gb h4{font-size:12px;font-weight:600;margin-bottom:3px;color:var(--teal-deeper)}
+.gb p,.gb li{font-size:11px;color:var(--text2);line-height:1.6}
+.gb ul{padding-left:16px}
+.defs{display:grid;grid-template-columns:180px 1fr;gap:6px 14px;font-size:11px}
+.defs b{color:var(--teal-deeper)}
+.pf-tag{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--lime);color:var(--teal-deeper);border-radius:10px;padding:1px 8px;margin-left:8px;vertical-align:middle}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--teal-deeper);color:#fff;padding:10px 16px;border-radius:var(--radius);font-size:11px;box-shadow:0 4px 16px rgba(0,0,0,.2);z-index:200;opacity:0;transition:opacity .2s;pointer-events:none;max-width:420px}
+.toast.on{opacity:1}
+@media (max-width:820px){.shell{grid-template-columns:1fr}nav{position:static;height:auto;display:flex;flex-wrap:wrap;padding:8px}.ns{display:none}.ni{border-left:none;padding:6px 10px}main{padding:14px}header{height:auto;padding:8px 14px;flex-wrap:wrap}}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:var(--teal-light);border-radius:3px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+</head>
+<body>
+<div style="position:sticky;top:0;z-index:100">
+  <header>
+    <div class="logo"><div class="ldot"></div>AKS <span>Payment Operations · SCAMP Reconciliation</span></div>
+    <div class="pf-switch">
+      <button id="pf-direct" class="on" onclick="switchPf('direct')">Ankorstore Direct · Checkouts</button>
+      <button id="pf-orderpay" onclick="switchPf('orderpay')">Ankorstore OrderPay</button>
+    </div>
+  </header>
+  <div class="savebar">
+    <div style="display:flex;gap:12px;align-items:center;min-width:0">
+      <span class="hm" id="hm-save"></span>
+      <span class="hm" id="hm-data">No data loaded</span>
+    </div>
+    <div class="brow" style="gap:6px">
+      <button class="hbtn" onclick="downloadBackup()" title="Download all data of both sections as a backup file">Download backup</button>
+      <label class="hbtn" title="Restore a backup file">Load backup<input type="file" accept=".json" onchange="loadBackup(this)"></label>
+      <button class="hbtn clr" onclick="clearPf()">Clear this section</button>
+    </div>
+  </div>
+</div>
+
+<div class="shell">
+<nav>
+  <div class="ns">Data</div>
+  <div class="ni on" id="ni-ho" onclick="gn('ho')"><div class="ndot"></div>Claims handed over<span class="nc" id="nc-ho">0</span></div>
+  <div class="ni" id="ni-col" onclick="gn('col')"><div class="ndot"></div>SCAMP collections<span class="nc" id="nc-col">0</span></div>
+  <div class="ni" id="ni-rel" onclick="gn('rel')"><div class="ndot"></div>Relevés &amp; invoices<span class="nc" id="nc-rel">0</span></div>
+  <div class="ns">Reconcile</div>
+  <div class="ni" id="ni-ck" onclick="gn('ck')"><div class="ndot"></div>Checkout reconciliation</div>
+  <div class="ni" id="ni-tech" onclick="gn('tech')"><div class="ndot"></div>For tech team<span class="nc" id="nc-tech">0</span></div>
+  <div class="ns">Review</div>
+  <div class="ni" id="ni-ret" onclick="gn('ret')"><div class="ndot"></div>Retailer summary</div>
+  <div class="ni" id="ni-gap" onclick="gn('gap')"><div class="ndot"></div>Gaps &amp; flags<span class="nc" id="nc-gap">0</span></div>
+  <div class="ns">Help</div>
+  <div class="ni" id="ni-help" onclick="gn('help')"><div class="ndot"></div>User guide</div>
+</nav>
+
+<main>
+<!-- ============ CLAIMS HANDED OVER ============ -->
+<div class="panel on" id="panel-ho">
+  <div class="pt">Claims handed over <span class="pf-tag pfname"></span></div>
+  <div class="ps">The file you maintain of every claim handed over to SCAMP. Uploading a new version replaces the previous one — upload the full, up-to-date file each time.</div>
+  <div class="upload-zone" id="uz-ho">
+    <input type="file" accept=".xlsx,.xls,.csv" onchange="uploadHandover(this)">
+    <div class="ui"><strong>Claims handed over (.xlsx or .csv)</strong><span id="ho-file">Every tab with a checkout ID column is read (e.g. "02_10_2026 Scamp handover"). One row per order.</span></div>
+    <div class="ubtn"><i>↑</i>Choose &amp; upload</div>
+  </div>
+  <div class="card" id="ho-map-card" style="display:none">
+    <div class="ct">Column mapping <span class="sp"></span><span class="small" style="text-transform:none;letter-spacing:0;font-weight:400">Detected automatically — change a column if it's wrong, then click Apply.</span></div>
+    <div class="map-grid" id="ho-map"></div>
+    <div class="brow" style="margin-top:10px"><button class="btn bp bsm" onclick="applyMapping()">Apply mapping</button><span class="small" id="ho-map-msg"></span></div>
+  </div>
+  <div class="card">
+    <div class="ct">Loaded claims <span id="ho-count" style="color:var(--text3)"></span><span class="sp"></span>
+      <input type="text" placeholder="Search store, retailer, checkout…" oninput="renderHandover()" id="ho-q" style="width:240px">
+    </div>
+    <div class="tw"><table><thead><tr><th>Checkout ID</th><th>Order ID</th><th>Retailer ID</th><th>Store name</th><th>Payment ref.</th><th>Due date</th><th>Handover date</th><th class="r">Amount (€)</th></tr></thead><tbody id="ho-tb"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ============ SCAMP COLLECTIONS ============ -->
+<div class="panel" id="panel-col">
+  <div class="pt">SCAMP collections <span class="pf-tag pfname"></span></div>
+  <div class="ps">SCAMP's weekly "Table Encaissements" extracts. Upload every week's file — files add up, and when SCAMP resends a collection the newest file wins (date taken from the file name).</div>
+  <div class="upload-zone">
+    <input type="file" accept=".xlsx,.xls,.csv" multiple onchange="uploadCollections(this)">
+    <div class="ui"><strong>Table Encaissements (.xlsx) — one or several</strong><span>Recognised from its columns (N° d'encaissement, Rub. 1, Direct client…), not its name. A "dossiers" table (N° Dossier + Montant dû) is also accepted and used to know which claims SCAMP has opened.</span></div>
+    <div class="ubtn"><i>↑</i>Choose &amp; upload</div>
+  </div>
+  <div class="card"><div class="ct">Files loaded<span class="sp"></span><button class="btn bsm bdn" onclick="clearCollections()">Remove all collections</button></div><div class="filelist" id="col-files">None yet.</div></div>
+  <div class="metrics" id="col-mets"></div>
+  <div class="card">
+    <div class="ct">Every SCAMP collection line <span class="sp"></span>
+      <select id="col-by" onchange="renderCollections()"><option value="">Nous + vous</option><option value="nous">Nous – collected by SCAMP</option><option value="vous">Vous – collected by AKS / brand</option></select>
+      <select id="col-new" onchange="renderCollections()"><option value="">All</option><option value="new">New in last upload</option></select>
+      <input type="text" placeholder="Search…" oninput="renderCollections()" id="col-q" style="width:180px">
+      <button class="btn bsm" onclick="exportCollections()">Export CSV</button>
+    </div>
+    <div class="tw"><table><thead><tr>
+      <th>Enc. n°</th><th>Date</th><th>Retailer ID</th><th>Store</th><th>SCAMP file</th><th>Collected by</th><th>Mode</th>
+      <th class="r">Total recovered</th><th class="r">Principal (Rub. 1)</th><th class="r">Penalty / €40 fees</th><th class="r">SCAMP fee HT</th><th class="r">Fee TTC</th>
+      <th>Relevé</th><th>Invoice</th><th>Status</th><th>Applied to checkout(s)</th><th></th>
+    </tr></thead><tbody id="col-tb"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ============ RELEVES & INVOICES ============ -->
+<div class="panel" id="panel-rel">
+  <div class="pt">Relevés &amp; invoices <span class="pf-tag pfname"></span></div>
+  <div class="ps">SCAMP's relevé de compte (what they owe AKS) and invoice (their fees) PDFs. Their figures are read automatically and checked against the collection lines. Enter cash actually received / paid in the yellow cells.</div>
+  <div class="upload-zone">
+    <input type="file" accept=".pdf" multiple onchange="uploadPdfs(this)">
+    <div class="ui"><strong>Relevé (…_REL_…) and invoice (…_FACH_…) PDFs</strong><span id="pdf-status">Drop both PDFs of each week. Figures read: relevé n°, date, total compensé, "A vous devoir", "A nous régler"; invoice n°, date, HT, TTC.</span></div>
+    <div class="ubtn"><i>↑</i>Choose &amp; upload</div>
+  </div>
+  <div id="rel-banner"></div>
+  <div class="card">
+    <div class="ct">By relevé / invoice<span class="sp"></span><button class="btn bsm" onclick="addRelManual()">+ Add relevé manually</button><button class="btn bsm" onclick="exportRelevesCSV()">Export CSV</button></div>
+    <div class="tw"><table><thead><tr>
+      <th>Relevé n°</th><th>Date</th><th>Invoice n°</th>
+      <th class="r">Collected by SCAMP – nous</th><th class="r">Vous on this invoice</th>
+      <th class="r">Fee HT nous</th><th class="r">Fee HT vous</th><th class="r">Invoice HT</th><th class="r">TTC calculated</th><th class="r">TTC per SCAMP</th><th class="r">Check invoice</th>
+      <th class="r">Total compensé</th><th class="r">Owed to AKS – "A vous devoir"</th><th class="r">Check owed</th>
+      <th class="r">Received from SCAMP</th><th class="r">Diff.</th><th class="r">Invoice paid to SCAMP</th><th class="r">Diff.</th><th></th>
+    </tr></thead><tbody id="rel-tb"></tbody></table></div>
+  </div>
+  <div class="card">
+    <div class="ct">Not on any SCAMP invoice / relevé yet</div>
+    <div class="tw"><table><thead><tr><th></th><th class="r">Amount</th><th class="r">SCAMP fee HT due</th><th class="r">Lines</th></tr></thead><tbody id="pend-tb"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ============ CHECKOUT RECONCILIATION ============ -->
+<div class="panel" id="panel-ck">
+  <div class="pt">Checkout reconciliation <span class="pf-tag pfname"></span></div>
+  <div class="ps">Each SCAMP collection's principal applied to checkouts — only principal settles a checkout; penalty / €40 fees and SCAMP's fees are shown in their own columns.</div>
+  <div class="metrics" id="ck-mets"></div>
+  <div class="card">
+    <div class="fbar">
+      <label for="thr">Ready to mark as paid when % recovered ≥</label>
+      <input type="number" id="thr" min="1" max="100" step="1" style="width:70px" onchange="setThr(this.value)"> <span class="small">%</span>
+      <span style="flex:1"></span>
+      <select id="ck-st" onchange="renderCheckouts()"><option value="">All checkouts</option><option value="ready">Ready to mark as paid</option><option value="partial">Partially recovered</option><option value="open">Nothing collected</option><option value="notopened">Claim not opened by SCAMP</option></select>
+      <input type="text" placeholder="Search store, retailer, checkout…" oninput="renderCheckouts()" id="ck-q" style="width:220px">
+      <button class="btn bsm" onclick="exportCheckoutsCSV()">Export CSV</button>
+      <button class="btn bsm bp" onclick="exportWorkbook()">Export full reconciliation (.xlsx)</button>
+    </div>
+    <div class="tw"><table><thead><tr>
+      <th>Checkout ID</th><th>Retailer ID</th><th>Store</th><th>Payment ref.</th><th>Orders</th><th>Due date</th>
+      <th class="r">Amount handed over</th><th class="r">Principal applied</th><th class="r">% recovered</th><th class="r">Outstanding</th>
+      <th class="r">Penalty / €40 fees</th><th class="r">Total recovered</th><th class="r">SCAMP fee HT</th>
+      <th>Collected by</th><th>How reconciled</th><th>SCAMP collection(s) – n° / date / € principal</th><th>Relevé / invoice</th><th>Orders fully recovered</th><th>Status</th>
+    </tr></thead><tbody id="ck-tb"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ============ FOR TECH TEAM ============ -->
+<div class="panel" id="panel-tech">
+  <div class="pt">For tech team <span class="pf-tag pfname"></span></div>
+  <div class="ps">Checkouts ready to mark as paid in our system. Upload a database export to keep only the ones not yet ingested.</div>
+  <div class="upload-zone">
+    <input type="file" accept=".csv,.xlsx" onchange="uploadDb(this)">
+    <div class="ui"><strong>Database export (optional)</strong><span id="db-file">Any column with "checkout" in the header is used, or the first column of numeric IDs.</span></div>
+    <div class="ubtn"><i>↑</i>Choose &amp; upload</div>
+  </div>
+  <div id="tech-banner"></div>
+  <div class="card">
+    <div class="ct">Checkouts to reconcile<span class="sp"></span>
+      <label class="small" style="text-transform:none;letter-spacing:0;font-weight:400;display:flex;align-items:center;gap:5px"><input type="checkbox" id="tech-orders" onchange="renderTech()"> also list orders fully recovered on partly recovered checkouts</label>
+      <button class="btn bsm blime" onclick="copyTechIds()" id="tech-copy">Copy checkout IDs</button>
+      <button class="btn bsm" onclick="exportTech('csv')">Export CSV</button>
+      <button class="btn bsm bp" onclick="exportTech('xlsx')">Export .xlsx</button>
+      <button class="btn bsm bgh" onclick="clearDb()">Clear DB file</button>
+    </div>
+    <div class="tw"><table><thead><tr>
+      <th>Checkout ID</th><th>Order IDs</th><th>Retailer ID</th><th>Store</th><th>Payment ref.</th><th class="r">Amount handed over</th><th class="r">Principal collected</th><th class="r">% recovered</th><th class="r">Outstanding</th><th>Collected by</th><th>Cash received at</th><th>SCAMP collection(s)</th><th>Relevé / invoice</th><th class="r">Penalty / €40 fees</th><th class="r">SCAMP fee HT</th>
+    </tr></thead><tbody id="tech-tb"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ============ RETAILER SUMMARY ============ -->
+<div class="panel" id="panel-ret">
+  <div class="pt">Retailer summary <span class="pf-tag pfname"></span></div>
+  <div class="ps">One row per retailer handed over. SCAMP reports collections per retailer; this is the bridge between their view and our checkouts.</div>
+  <div class="card">
+    <div class="fbar"><span style="flex:1"></span>
+      <select id="ret-st" onchange="renderRetailers()"><option value="">All retailers</option><option value="rec">With collections</option><option value="none">Nothing collected</option></select>
+      <input type="text" placeholder="Search…" oninput="renderRetailers()" id="ret-q" style="width:200px">
+      <button class="btn bsm" onclick="exportRetailersCSV()">Export CSV</button></div>
+    <div class="tw"><table><thead><tr>
+      <th>Retailer ID</th><th>Store</th><th>SCAMP file</th><th>Handover date(s)</th><th class="r">Checkouts</th><th class="r">Principal handed over</th><th>Collected by</th><th>How collected</th><th class="r">Collections</th>
+      <th class="r">Total recovered</th><th class="r">Principal collected</th><th class="r">Principal applied</th><th class="r">Penalty / €40 fees</th><th class="r">SCAMP fees HT</th><th class="r">Outstanding</th><th class="r">% recovered</th><th class="r">Ready to mark paid</th><th>Status</th>
+    </tr></thead><tbody id="ret-tb"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ============ GAPS & FLAGS ============ -->
+<div class="panel" id="panel-gap">
+  <div class="pt">Gaps &amp; flags <span class="pf-tag pfname"></span></div>
+  <div class="ps">Points to check or raise with SCAMP before sharing the reconciliation.</div>
+  <div id="gap-body"></div>
+</div>
+
+<!-- ============ HELP ============ -->
+<div class="panel" id="panel-help">
+  <div class="pt">User guide</div>
+  <div class="ps">Weekly workflow and the rules the tool applies.</div>
+  <div class="card">
+    <div class="ct">Weekly workflow</div>
+    <div class="gs"><div class="gn">1</div><div class="gb"><h4>Pick the section</h4><p>Top bar: <b>Ankorstore Direct · Checkouts</b> (SCAMP account 569, marketplace checkouts) or <b>Ankorstore OrderPay</b> (account 555). Each section keeps its own data.</p></div></div>
+    <div class="gs"><div class="gn">2</div><div class="gb"><h4>Upload the claims handed over file</h4><p>Upload the latest version of the claims file (e.g. <i>SCAMP Retailers handed over</i>, all tabs). It replaces the previous upload. Check the column mapping the first time.</p></div></div>
+    <div class="gs"><div class="gn">3</div><div class="gb"><h4>Upload SCAMP's collection extract(s)</h4><p>Add the new <i>Table Encaissements</i> file each week. Earlier weeks stay loaded; resent collections are replaced by the newest file. Lines new in the latest upload are tagged <span class="badge bl">New</span>.</p></div></div>
+    <div class="gs"><div class="gn">4</div><div class="gb"><h4>Upload the relevé and invoice PDFs</h4><p>Their figures are read and checked. All "Check" columns should be 0,00. Enter cash received from SCAMP and invoices paid once the bank / Stripe shows them.</p></div></div>
+    <div class="gs"><div class="gn">5</div><div class="gb"><h4>Review Checkout reconciliation and Gaps &amp; flags</h4><p>Green rows are ready to mark as paid (threshold 80% by default). Fix anything flagged in Gaps &amp; flags or raise it with SCAMP.</p></div></div>
+    <div class="gs"><div class="gn">6</div><div class="gb"><h4>Share with tech</h4><p>Go to <b>For tech team</b>, optionally upload the database export to drop checkouts already ingested, then export the file or copy the IDs. <b>Export full reconciliation (.xlsx)</b> gives a workbook with every tab.</p></div></div>
+    <div class="gs"><div class="gn">7</div><div class="gb"><h4>Keep your data</h4><p>Everything is saved automatically in this browser. Use <b>Download backup</b> regularly (and to move to another computer or colleague); <b>Load backup</b> restores it.</p></div></div>
+  </div>
+  <div class="card">
+    <div class="ct">How collections are reconciled to checkouts</div>
+    <div class="gb"><p>SCAMP reports collections per retailer (their "Réf. client" = our retailer ID). Each collection's <b>principal</b> (SCAMP "Rub. 1") is applied in date order:</p>
+    <ul><li>to an open order of that retailer with exactly the same amount; otherwise</li>
+    <li>to an open checkout with exactly the same amount; otherwise</li>
+    <li>(general payment on the whole claim, or an instalment) to the <b>oldest due checkout first</b>, covering each checkout fully before the next, oldest order first within it. Payments are never split pro rata.</li></ul>
+    <p style="margin-top:6px">The penalty / €40 fees and SCAMP's fee of each collection follow its principal, so a checkout only carries the fees of the collections applied to it. A checkout is <b>ready to mark as paid</b> when principal applied ÷ amount handed over reaches the threshold.</p></div>
+  </div>
+  <div class="card">
+    <div class="ct">Definitions</div>
+    <div class="defs">
+      <b>Nous – collected by SCAMP</b><span>The retailer paid SCAMP ("Encaissé chez nous", Direct client = 0). SCAMP sends us principal + penalty fees and invoices its fee.</span>
+      <b>Vous – collected by AKS / brand</b><span>The retailer paid us or the brand directly (Direct client = 1). SCAMP only invoices its fee ("Par vous" column of the invoice). The cash is in our own Stripe / bank, not SCAMP's transfer.</span>
+      <b>Principal</b><span>SCAMP "Rub. 1" — the amount owed to AKS. The only part that settles checkouts.</span>
+      <b>Penalty / €40 fees</b><span>SCAMP "Rub. 3" to "Rub. 11" (in practice "Rub. 4", the €40 recovery indemnity per invoice) collected from the retailer on top of principal. No AKS receivable behind it.</span>
+      <b>Late interest</b><span>SCAMP "Rub. 2" — counted on SCAMP's files but so far not included in the amount collected; shown in Gaps &amp; flags for information.</span>
+      <b>SCAMP fee</b><span>"Hono H.T." on each line (13% HT of the amount collected), + 20% VAT, invoiced on nous and vous collections.</span>
+      <b>Check owed</b><span>Nous collections on the relevé − total compensé − "A vous devoir". On Ankorstore Direct SCAMP pays gross (compensé = 0) and we pay its invoice separately; on OrderPay SCAMP deducts its invoice (compensé = invoice). The same check works for both.</span>
+      <b>Excluded lines</b><span>Lines SCAMP marks Impayé, Annul. Fact. or Annul. Revers. are left out and listed in Gaps &amp; flags.</span>
+    </div>
+  </div>
+</div>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================================================================
+   STATE
+   ================================================================ */
+var PF={direct:{name:'Ankorstore Direct · Checkouts',account:'569'},orderpay:{name:'Ankorstore OrderPay',account:'555'}};
+var STORE_KEY='scamp_recon_v1';
+function emptyState(){return{orders:[],hoFile:'',hoMap:null,hoHeaders:null,hoFlags:[],colls:{},collFiles:[],batch:0,excluded:{},dossiers:[],dosFile:'',rels:{},invs:{},cash:{},thr:0.8,db:null,dbFile:'',overrides:{}};}
+var ST={direct:emptyState(),orderpay:emptyState()};
+var cur='direct';
+var RES=null;           // computed results for the current portfolio
+var HO_RAW=null;        // last handover workbook rows (not persisted) for re-mapping
+
+function S(){return ST[cur];}
+
+/* ================================================================
+   HELPERS
+   ================================================================ */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function r2(n){return Math.round((+n||0)*100+(n>=0?1e-9:-1e-9))/100;}
+function fmt(n){return (+n||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/[\u202f\u00a0]/g,' ');}
+function fmtz(n){return Math.abs(n)<0.005?'<span style="color:var(--text3)">–</span>':fmt(n);}
+function pct(n){return ((+n||0)*100).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';}
+function num(v){if(v===null||v===undefined||v==='')return 0;if(typeof v==='number')return v;var s=String(v).replace(/[€\s  ]/g,'');if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');var n=parseFloat(s);return isNaN(n)?0:n;}
+function idStr(v){if(v===null||v===undefined)return '';var s=String(v).trim().replace(/\.0+$/,'');if(/^\d+(\.\d+)?e\+\d+$/i.test(s))s=String(Math.round(+s));return s;}
+function normH(s){return String(s||'').replace(/\s+/g,' ').trim();}
+function normTxt(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').replace(/\s+/g,' ').trim();}
+function ymd(y,m,d){return y+'-'+('0'+m).slice(-2)+'-'+('0'+d).slice(-2);}
+function validYmd(y,m,d){if(m<1||m>12||d<1||d>31)return false;var dt=new Date(Date.UTC(y,m-1,d));return dt.getUTCMonth()===m-1;}
+function serialToYmd(n){var p=XLSX.SSF.parse_date_code(n);return p?ymd(p.y,p.m,p.d):'';}
+// generic date: Excel serial, ISO, DD/MM/YYYY
+function toDate(v){
+  if(v===null||v===undefined||v==='')return '';
+  if(typeof v==='number')return v>20000&&v<80000?serialToYmd(v):'';
+  var s=String(v).trim(),m;
+  if((m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)))return ymd(+m[1],+m[2],+m[3]);
+  if((m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/))){var a=+m[1],b=+m[2],y=+m[3];if(a>12)return ymd(y,b,a);if(b>12)return ymd(y,a,b);return ymd(y,b,a);}
+  return '';
+}
+function dmy(s){if(!s)return '';var p=s.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
+function fileDate(name){ // 13112026, 10_112026, 20_11_2026, 31102026
+  var re=/(\d{1,2})[_\-]?(\d{2})[_\-]?(20\d{2})/g,m,last=null;
+  while((m=re.exec(name))){if(validYmd(+m[3],+m[2],+m[1]))last=ymd(+m[3],+m[2],+m[1]);}
+  return last||'';
+}
+function toast(msg,ms){var t=document.getElementById('toast');t.innerHTML=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on');},ms||3500);}
+function badge(txt,cls){return '<span class="badge '+cls+'">'+esc(txt)+'</span>';}
+function readFile(file,asText){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(e){res(e.target.result);};r.onerror=rej;if(asText)r.readAsText(file);else r.readAsArrayBuffer(file);});}
+function libsOk(){if(typeof XLSX==='undefined'){alert('The spreadsheet library could not load (check your internet connection) — reload the page.');return false;}return true;}
+// read any xlsx/csv into {sheetName: rows[][]}
+function readSheets(file){
+  return readFile(file,false).then(function(buf){
+    var wb=XLSX.read(buf,{type:'array',cellDates:false,raw:false,codepage:65001});
+    var out={};wb.SheetNames.forEach(function(n){out[n]=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''});});
+    return out;
+  });
+}
+
+/* ================================================================
+   PERSISTENCE
+   ================================================================ */
+function save(){
+  try{localStorage.setItem(STORE_KEY,JSON.stringify({v:1,cur:cur,st:ST}));setSaveMsg('Saved in this browser · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}));}
+  catch(e){setSaveMsg('⚠ Could not save in this browser — use Download backup');}
+}
+function setSaveMsg(m){document.getElementById('hm-save').textContent=m;}
+function load(){
+  try{var raw=localStorage.getItem(STORE_KEY);if(!raw)return;var d=JSON.parse(raw);
+    ['direct','orderpay'].forEach(function(k){if(d.st&&d.st[k]){var e=emptyState();for(var x in d.st[k])e[x]=d.st[k][x];ST[k]=e;}});
+    if(d.cur&&ST[d.cur])cur=d.cur;setSaveMsg('Restored from this browser');
+  }catch(e){setSaveMsg('Saved data could not be read');}
+}
+function downloadBackup(){
+  var blob=new Blob([JSON.stringify({v:1,saved:new Date().toISOString(),st:ST})],{type:'application/json'});
+  dl(blob,'scamp_reconciliation_backup_'+new Date().toISOString().slice(0,10)+'.json');
+}
+function loadBackup(el){
+  var f=el.files[0];if(!f)return;
+  readFile(f,true).then(function(t){
+    var d=JSON.parse(t);if(!d.st)throw new Error('not a backup');
+    if(!confirm('Replace the data of both sections with this backup?'))return;
+    ['direct','orderpay'].forEach(function(k){var e=emptyState();if(d.st[k])for(var x in d.st[k])e[x]=d.st[k][x];ST[k]=e;});
+    save();refresh();toast('Backup restored');
+  }).catch(function(){alert('This file is not a SCAMP reconciliation backup.');}).finally(function(){el.value='';});
+}
+function clearPf(){
+  if(!confirm('Remove all data of the '+PF[cur].name+' section from this browser? Download a backup first if you may need it.'))return;
+  ST[cur]=emptyState();save();refresh();
+}
+
+/* ================================================================
+   NAVIGATION
+   ================================================================ */
+function gn(n){
+  document.querySelectorAll('.ni').forEach(function(e){e.classList.remove('on');});
+  document.querySelectorAll('.panel').forEach(function(e){e.classList.remove('on');});
+  document.getElementById('ni-'+n).classList.add('on');document.getElementById('panel-'+n).classList.add('on');
+  window.scrollTo(0,0);
+}
+function switchPf(k){
+  cur=k;HO_RAW=null;
+  document.getElementById('pf-direct').classList.toggle('on',k==='direct');
+  document.getElementById('pf-orderpay').classList.toggle('on',k==='orderpay');
+  document.getElementById('ho-map-card').style.display='none';
+  save();refresh();
+}
+
+/* ================================================================
+   1. CLAIMS HANDED OVER
+   ================================================================ */
+var HO_FIELDS=[
+  {k:'checkout',label:'Checkout ID',req:true,re:[/^id checkout/i,/checkout.?id/i,/^checkout/i,/claim.?id/i]},
+  {k:'order',label:'Order ID',re:[/^id order/i,/order.?id/i,/^order/i,/invoice.?id/i]},
+  {k:'rid',label:'Retailer ID',req:true,re:[/^id retailer/i,/retailer.?id/i,/buyer.?id/i,/r[ée]f.?client/i]},
+  {k:'store',label:'Store name',req:true,re:[/^store name/i,/store/i,/retailer name/i,/d[ée]biteur/i,/company/i]},
+  {k:'amt',label:'Amount handed over (€)',req:true,re:[/amount_to_match/i,/amount.*eur/i,/^amount/i,/montant/i,/outstanding/i]},
+  {k:'due',label:'Due date',re:[/checkout due/i,/due/i,/[ée]ch[ée]ance/i]},
+  {k:'hdate',label:'Handover date',re:[/date of handover/i,/handover/i,/transf/i]},
+  {k:'ref',label:'Payment reference',re:[/payment reference/i,/reference/i]},
+  {k:'cp',label:'Postcode',re:[/cd_postal/i,/postal/i,/zip/i,/^cp$/i]},
+  {k:'cur',label:'Currency',re:[/currency/i,/devise/i]}
+];
+function detectMap(headers){
+  var map={},used={};
+  HO_FIELDS.forEach(function(f){
+    for(var r=0;r<f.re.length&&map[f.k]===undefined;r++)
+      for(var i=0;i<headers.length;i++){if(!used[i]&&f.re[r].test(normH(headers[i]))){map[f.k]=i;used[i]=1;break;}}
+  });
+  return map;
+}
+function uploadHandover(el){
+  var f=el.files[0];if(!f||!libsOk())return;
+  readSheets(f).then(function(sheets){
+    // keep every tab whose header row has a checkout-like column; skip read-me tabs
+    var tabs=[];
+    for(var n in sheets){var rows=sheets[n];var hi=-1;
+      for(var i=0;i<Math.min(rows.length,10);i++){if(rows[i].some(function(c){return /checkout|claim.?id|order.?id|^id order/i.test(normH(c));})&&rows[i].filter(function(c){return c!=='';}).length>=4){hi=i;break;}}
+      if(hi>=0&&!/read ?me/i.test(n))tabs.push({name:n,headers:rows[hi].map(normH),rows:rows.slice(hi+1)});
+    }
+    if(!tabs.length){alert('No tab with a checkout ID column found in '+f.name+'.');return;}
+    HO_RAW={file:f.name,tabs:tabs};
+    var map=S().hoMap&&sameHeaders(S().hoHeaders,tabs[0].headers)?S().hoMap:detectMap(tabs[0].headers);
+    showMapping(tabs[0].headers,map);
+    var missing=HO_FIELDS.filter(function(x){return x.req&&map[x.k]===undefined;});
+    if(missing.length){document.getElementById('ho-map-msg').innerHTML='<span class="chkx">Select: '+missing.map(function(x){return x.label;}).join(', ')+'</span>';return;}
+    applyMapping();
+  }).catch(function(e){alert('Could not read '+f.name+': '+e.message);}).finally(function(){el.value='';});
+}
+function sameHeaders(a,b){return a&&b&&a.join('|')===b.join('|');}
+function showMapping(headers,map){
+  var h='';
+  HO_FIELDS.forEach(function(f){
+    h+='<div><label>'+f.label+(f.req?' *':'')+'</label><select data-k="'+f.k+'"><option value="">— not in file —</option>';
+    headers.forEach(function(c,i){h+='<option value="'+i+'"'+(map[f.k]===i?' selected':'')+'>'+esc(c.slice(0,60))+'</option>';});
+    h+='</select></div>';
+  });
+  document.getElementById('ho-map').innerHTML=h;
+  document.getElementById('ho-map-card').style.display='';
+  document.getElementById('ho-map-msg').textContent='';
+}
+function applyMapping(){
+  if(!HO_RAW){alert('Upload the claims file again to change the mapping.');return;}
+  var map={};document.querySelectorAll('#ho-map select').forEach(function(s){if(s.value!=='')map[s.dataset.k]=+s.value;});
+  var missing=HO_FIELDS.filter(function(x){return x.req&&map[x.k]===undefined;});
+  if(missing.length){document.getElementById('ho-map-msg').innerHTML='<span class="chkx">Select: '+missing.map(function(x){return x.label;}).join(', ')+'</span>';return;}
+  var hdr0=HO_RAW.tabs[0].headers,orders=[],seen={},flags=[],skipped=0;
+  HO_RAW.tabs.forEach(function(t){
+    // map by header name so tabs with different column order still work
+    var idx={};for(var k in map){var j=t.headers.indexOf(hdr0[map[k]]);idx[k]=j>=0?j:map[k];}
+    t.rows.forEach(function(r){
+      var g=function(k){return idx[k]===undefined?'':r[idx[k]];};
+      var co=idStr(g('checkout'));if(!co){return;}
+      var rid=idStr(g('rid')),amt=num(g('amt'));
+      if(!rid||String(g('store')).trim()==='#N/A'){skipped++;return;}
+      var o={checkout:co,order:idStr(g('order'))||co,rid:rid,store:String(g('store')||'').trim(),amt:r2(amt),due:toDate(g('due')),ref:String(g('ref')||'').trim(),cp:idStr(g('cp')),cur:String(g('cur')||'EUR').trim()||'EUR',tab:t.name};
+      o.hdate=handoverDate(g('hdate'),o.due,flags,o);
+      var key=o.order+'|'+o.checkout;if(seen[key])return;seen[key]=1;orders.push(o);
+    });
+  });
+  if(!orders.length){alert('No claims found with this mapping.');return;}
+  var st=S();st.orders=orders;st.hoFile=HO_RAW.file+' · '+HO_RAW.tabs.map(function(t){return t.name;}).join(', ');st.hoMap=map;st.hoHeaders=hdr0;st.hoFlags=flags;
+  document.getElementById('ho-map-msg').innerHTML='<span class="chk0">✓ Applied</span>';
+  save();refresh();
+  toast('✓ '+orders.length+' orders on '+uniq(orders.map(function(o){return o.checkout;})).length+' checkouts loaded'+(skipped?' · '+skipped+' rows skipped (no retailer ID)':''));
+}
+// Handover dates: the sheet's Read Me says DD/MM/YYYY, but Excel stores "02/10/2026" as 10 Feb.
+// A real date whose day ≤ 12 is read as day/month swapped when the stored value falls before the due date (a claim can't be handed over before it is due).
+function handoverDate(v,due,flags,o){
+  if(v===''||v==null)return '';
+  if(typeof v==='number'){
+    var p=XLSX.SSF.parse_date_code(v);if(!p)return '';
+    var asIs=ymd(p.y,p.m,p.d);
+    if(p.d<=12&&p.d!==p.m){var sw=ymd(p.y,p.d,p.m);
+      if(due&&asIs<due&&sw>=due)return sw;
+      if(!due&&sw<=new Date().toISOString().slice(0,10)&&asIs>new Date().toISOString().slice(0,10))return sw;
+    }
+    return asIs;
+  }
+  var s=String(v).trim(),m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/);
+  if(m&&+m[1]<=12&&+m[2]<=12&&m[1]!==m[2]&&flags.length<50)flags.push(o.checkout);
+  return toDate(v);
+}
+function uniq(a){var s={},o=[];a.forEach(function(x){if(!s[x]){s[x]=1;o.push(x);}});return o;}
+
+function renderHandover(){
+  var st=S(),q=(document.getElementById('ho-q').value||'').toUpperCase();
+  document.getElementById('ho-file').textContent=st.hoFile?('✓ '+st.hoFile):'Every tab with a checkout ID column is read (e.g. "02_10_2026 Scamp handover"). One row per order.';
+  var rows=st.orders.filter(function(o){return !q||(o.store.toUpperCase().indexOf(q)>-1||o.rid.indexOf(q)>-1||o.checkout.indexOf(q)>-1||o.order.indexOf(q)>-1);});
+  var tot=st.orders.reduce(function(a,o){return a+o.amt;},0);
+  document.getElementById('ho-count').textContent=st.orders.length?'— '+st.orders.length+' orders · '+uniq(st.orders.map(function(o){return o.checkout;})).length+' checkouts · '+uniq(st.orders.map(function(o){return o.rid;})).length+' retailers · € '+fmt(tot):'';
+  var h='';
+  if(!rows.length)h='<tr><td colspan="8" class="empty">'+(st.orders.length?'No match.':'No claims loaded. Upload the claims handed over file above.')+'</td></tr>';
+  rows.slice(0,1500).forEach(function(o){h+='<tr><td class="mono">'+esc(o.checkout)+'</td><td class="mono">'+esc(o.order)+'</td><td class="mono">'+esc(o.rid)+'</td><td>'+esc(o.store)+'</td><td class="mono">'+esc(o.ref)+'</td><td class="mono">'+dmy(o.due)+'</td><td class="mono">'+dmy(o.hdate)+'</td><td class="r mono">'+fmt(o.amt)+'</td></tr>';});
+  if(rows.length>1500)h+='<tr><td colspan="8" class="empty">Showing 1 500 of '+rows.length+' — use search.</td></tr>';
+  document.getElementById('ho-tb').innerHTML=h;
+}
+
+/* ================================================================
+   2. SCAMP COLLECTIONS
+   ================================================================ */
+function colIdx(headers,name){var n=normH(name).toLowerCase();for(var i=0;i<headers.length;i++)if(normH(headers[i]).toLowerCase()===n)return i;return -1;}
+function uploadCollections(el){
+  var files=Array.prototype.slice.call(el.files);if(!files.length||!libsOk())return;
+  // oldest file first so the newest one wins on duplicates
+  files.sort(function(a,b){return (fileDate(a.name)||'').localeCompare(fileDate(b.name)||'');});
+  var st=S(),msgs=[],batch=(st.batch||0)+1,anyColl=false;
+  var chain=Promise.resolve();
+  files.forEach(function(f){chain=chain.then(function(){return readSheets(f).then(function(sheets){
+    var done=false;
+    for(var n in sheets){
+      var rows=sheets[n],hi=-1;
+      for(var i=0;i<Math.min(rows.length,10);i++){var hh=rows[i].map(normH);if(colIdx(hh,"N° d'encaissement")>=0||(colIdx(hh,'N° Dossier')>=0&&colIdx(hh,'Montant dû')>=0)){hi=i;break;}}
+      if(hi<0)continue;
+      var hdr=rows[hi].map(normH),data=rows.slice(hi+1);
+      if(colIdx(hdr,"N° d'encaissement")>=0){msgs.push(addCollections(f.name,hdr,data,batch));anyColl=true;done=true;}
+      else{msgs.push(addDossiers(f.name,hdr,data));done=true;}
+      break;
+    }
+    if(!done)msgs.push('⚠ '+f.name+': not a SCAMP collections or dossiers table — ignored');
+  });});});
+  chain.then(function(){if(anyColl)st.batch=batch;save();refresh();toast(msgs.join('<br>'),6000);})
+       .catch(function(e){alert('Could not read file: '+e.message);}).finally(function(){el.value='';});
+}
+function addCollections(fname,hdr,data,batch){
+  var st=S(),c=function(n){return colIdx(hdr,n);};
+  var I={enc:c("N° d'encaissement"),dos:c('N°Dossier'),deb:c('Débiteur dossier'),payer:c('Nom payeur'),date:c('Date'),direct:c('Direct client'),amt:c('Montant Encaissé'),fee:c('Hono H.T.'),
+    inv:c('N° facture'),rel:c('NumRel'),pay:c('Paiement'),rid:c('Réf. client'),code:c('Code client'),imp:c('Impayé'),af:c('Annul. Fact.'),ar:c('Annul. Revers.'),net:c('Net à reverser'),dinv:c('Date facturé'),base:c('Base de reversement')};
+  if(I.dos<0)I.dos=c('N° Dossier');
+  var rub={};for(var k=1;k<=11;k++)rub[k]=c('Rub. '+k);
+  var fd=fileDate(fname)||'',added=0,updated=0,excl=0,accounts={};
+  data.forEach(function(r){
+    var enc=idStr(r[I.enc]);if(!/^\d+$/.test(enc))return;          // skips "Somme" total rows
+    var g=function(i){return i<0?'':r[i];};
+    var line={enc:enc,dossier:idStr(g(I.dos)),rid:idStr(g(I.rid)),debtor:String(g(I.deb)||g(I.payer)||'').trim(),date:toDate(g(I.date)),
+      vous:num(g(I.direct))===1,amt:r2(num(g(I.amt))),fee:r2(num(g(I.fee))),inv:idStr(g(I.inv)),rel:idStr(g(I.rel)),mode:String(g(I.pay)||'').trim(),
+      p:r2(num(g(rub[1]))),interest:r2(num(g(rub[2]))),pen:0,file:fname,fdate:fd,batch:batch,account:idStr(g(I.code))};
+    for(var k=3;k<=11;k++)line.pen+=num(g(rub[k]));line.pen=r2(line.pen);
+    // SCAMP extracts are sometimes inconsistent: "Montant Encaissé" shifted from another row, or the indemnity missing from the Rub. columns.
+    // Take the amount that agrees with principal + penalty; keep a note of what was corrected.
+    var comp=r2(line.p+line.pen),base=I.base>=0?r2(num(g(I.base))):NaN;
+    line.rawAmt=line.amt;line.fix='';
+    if(Math.abs(line.amt-comp)>0.005){
+      if(!isNaN(base)&&Math.abs(base-comp)<=0.005){line.amt=comp;line.fix='Montant Encaissé '+fmt(line.rawAmt)+' ≠ principal + penalty – Base de reversement '+fmt(base)+' used';}
+      else if(line.amt>line.p){line.pen=r2(line.amt-line.p);line.fix='Rub. columns incomplete – penalty / €40 fees taken as amount − principal ('+fmt(line.pen)+')';}
+      else line.fix='Amount collected '+fmt(line.amt)+' is below the principal '+fmt(line.p)+' – check with SCAMP';
+    }
+    if(line.inv==='0')line.inv='';if(line.rel==='0')line.rel='';
+    if(line.account)accounts[line.account]=1;
+    var bad=[];if(num(g(I.imp))===1)bad.push('Impayé');if(num(g(I.af))===1)bad.push('Annul. Fact.');if(num(g(I.ar))===1)bad.push('Annul. Revers.');
+    var prev=st.colls[enc]||st.excluded[enc];
+    if(prev&&(prev.fdate||'')>(fd||'')&&fd)return;                    // an older file never overrides a newer one
+    if(prev)line.batch=prev.batch;                                      // keep "first seen" for the New tag
+    if(bad.length){line.why=bad.join(', ');st.excluded[enc]=line;delete st.colls[enc];excl++;return;}
+    delete st.excluded[enc];
+    if(st.colls[enc])updated++;else added++;
+    st.colls[enc]=line;
+  });
+  st.collFiles=st.collFiles.filter(function(x){return x.name!==fname;});
+  st.collFiles.push({name:fname,date:fd,added:added,updated:updated,uploaded:new Date().toISOString().slice(0,10)});
+  var acc=Object.keys(accounts),warn='';
+  if(acc.length&&acc.indexOf(PF[cur].account)<0)warn=' ⚠ SCAMP account '+acc.join(', ')+' — this section expects '+PF[cur].account;
+  return '✓ '+fname+': '+added+' new, '+updated+' updated'+(excl?', '+excl+' excluded (impayé / annulé)':'')+warn;
+}
+function addDossiers(fname,hdr,data){
+  var st=S(),c=function(n){return colIdx(hdr,n);};
+  var I={dos:c('N° Dossier'),deb:c('Débiteur'),cp:c('CP'),due:c('Montant dû'),got:c('Montant encaissé'),rid:c('Réf. client')};
+  var out=[];
+  data.forEach(function(r){var d=idStr(r[I.dos]);if(!/^\d+$/.test(d))return;
+    out.push({dossier:d,debtor:String(I.deb>=0?r[I.deb]:'').trim(),cp:idStr(I.cp>=0?r[I.cp]:''),due:num(I.due>=0?r[I.due]:0),got:num(I.got>=0?r[I.got]:0),rid:I.rid>=0?idStr(r[I.rid]):''});});
+  var fd=fileDate(fname);
+  if(!st.dosFile||(fd||'')>=(fileDate(st.dosFile)||'')){st.dossiers=out;st.dosFile=fname;}
+  return '✓ '+fname+': SCAMP files table, '+out.length+' files';
+}
+function clearCollections(){
+  if(!confirm('Remove every SCAMP collection line and file of this section?'))return;
+  var st=S();st.colls={};st.excluded={};st.collFiles=[];st.dossiers=[];st.dosFile='';st.batch=0;save();refresh();
+}
+function removeLine(enc){var st=S();if(!confirm('Remove collection '+enc+'?'))return;delete st.colls[enc];save();refresh();}
+
+/* ================================================================
+   3. PDFs — relevés & invoices
+   ================================================================ */
+if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';}
+function frNum(s){s=String(s).replace(/[^\d,.\-]/g,'');if(!s)return NaN;return parseFloat(s.replace(/\./g,'').replace(',','.'));}
+function isAmt(s){return /^-?[\d\s   †]*\d,\d{2}\s*[€Ä]?$/.test(String(s).trim());}
+function parseScampPdf(items){
+  var it=items.filter(function(i){return i.str&&i.str.trim();}).map(function(i){return{s:i.str.trim(),x:i.transform[4],y:i.transform[5],w:i.width||0};});
+  var txt=it.map(function(i){return i.s;}).join('|');
+  var norm=function(s){return s.normalize('NFD').replace(/[^\x00-\x7f]/g,'').toLowerCase();};
+  var find=function(re){for(var i=0;i<it.length;i++)if(re.test(norm(it[i].s)))return it[i];return null;};
+  var below=function(lab){if(!lab)return NaN;var best=null,bd=1e9,cx=lab.x+lab.w/2;
+    it.forEach(function(i){if(!isAmt(i.s))return;var dy=lab.y-i.y;if(dy<=0||dy>40)return;var d=Math.abs(i.x+i.w/2-cx)+dy;if(d<bd){bd=d;best=i;}});return best?frNum(best.s):NaN;};
+  var right=function(lab){if(!lab)return NaN;var best=null,bd=1e9;
+    it.forEach(function(i){if(!isAmt(i.s))return;if(Math.abs(i.y-lab.y)>3||i.x<=lab.x)return;var d=i.x-lab.x;if(d<bd){bd=d;best=i;}});return best?frNum(best.s):NaN;};
+  var m,res={};
+  if((m=txt.match(/RELEVE DE COMPTE N\D{0,3}(\d+)\s+au\s+(\d{2}\/\d{2}\/\d{4})/i))){
+    res.kind='releve';res.releve=m[1];res.releve_date=m[2];
+    var im=txt.match(/FACTURE n\D{0,3}(\d+)/i);res.invoice=im?im[1]:'';
+    res.total_disponible=below(find(/^total disponible/));res.total_compense=below(find(/^total compens/));
+    res.a_vous_devoir=below(find(/^a vous devoir/));res.a_nous_regler=below(find(/^a nous r/));
+  }else if(/FACTURE N/i.test(txt)&&find(/^total ttc/)){
+    res.kind='invoice';
+    var lab=find(/^facture n/),nm=null,bd=1e9;
+    if(lab)it.forEach(function(i){if(/^\d{2,7}$/.test(i.s)&&Math.abs(i.y-lab.y)<4&&i.x>lab.x){var d=i.x-lab.x;if(d<bd){bd=d;nm=i;}}});
+    res.invoice=nm?nm.s:'';
+    var dl=find(/^date$/);
+    if(dl){var dv=null;bd=1e9;it.forEach(function(i){if(/^\d{2}\/\d{2}\/\d{4}$/.test(i.s)&&Math.abs(i.y-dl.y)<4&&i.x>dl.x){var d=i.x-dl.x;if(d<bd){bd=d;dv=i;}}});res.invoice_date=dv?dv.s:'';}
+    res.invoice_ttc=right(find(/^total ttc/));res.invoice_tva=right(find(/^total tva/));
+    res.invoice_ht=r2(res.invoice_ttc-res.invoice_tva);
+  }
+  var cm=txt.match(/Code client\s*:?\|\s*(\d+)/i);res.account=cm?cm[1]:'';
+  return res;
+}
+function uploadPdfs(el){
+  var files=Array.prototype.slice.call(el.files);if(!files.length)return;
+  if(!window.pdfjsLib){alert('The PDF reader could not load (check your internet connection) — reload the page, or add the relevé figures manually.');el.value='';return;}
+  var st=S(),msgs=[];
+  var chain=Promise.resolve();
+  files.forEach(function(f){chain=chain.then(function(){return readFile(f,false).then(function(buf){
+    return pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise.then(function(doc){
+      var ps=[];for(var p=1;p<=doc.numPages;p++)ps.push(doc.getPage(p).then(function(pg){return pg.getTextContent();}));
+      return Promise.all(ps).then(function(tcs){
+        var items=[];tcs.forEach(function(tc){items=items.concat(tc.items);});
+        var r=parseScampPdf(items);
+        if(r.kind==='releve'){
+          if(r.account&&r.account!==PF[cur].account)msgs.push('⚠ '+f.name+' is SCAMP account '+r.account+' — this section expects '+PF[cur].account);
+          var old=st.rels[r.releve]||{};
+          st.rels[r.releve]={releve:r.releve,date:r.releve_date,invoice:r.invoice||old.invoice||'',total_compense:isNaN(r.total_compense)?0:r.total_compense,a_vous_devoir:r.a_vous_devoir,a_nous_regler:r.a_nous_regler,file:f.name,manual:false};
+          msgs.push('✓ Relevé '+r.releve+' ('+r.releve_date+'): à vous devoir '+fmt(r.a_vous_devoir)+', total compensé '+fmt(r.total_compense));
+        }else if(r.kind==='invoice'){
+          st.invs[r.invoice]={invoice:r.invoice,date:r.invoice_date,ht:r.invoice_ht,ttc:r.invoice_ttc,file:f.name};
+          msgs.push('✓ Invoice '+r.invoice+' ('+r.invoice_date+'): HT '+fmt(r.invoice_ht)+', TTC '+fmt(r.invoice_ttc));
+        }else msgs.push('⚠ '+f.name+': not recognised as a SCAMP relevé or invoice');
+      });
+    });
+  });});});
+  chain.then(function(){save();refresh();toast(msgs.join('<br>'),7000);})
+       .catch(function(e){alert('Could not read PDF: '+e.message);}).finally(function(){el.value='';});
+}
+function addRelManual(){
+  var n=prompt('Relevé n°?');if(!n||!/^\d+$/.test(n.trim()))return;n=n.trim();
+  var st=S();if(!st.rels[n])st.rels[n]={releve:n,date:'',invoice:'',total_compense:0,a_vous_devoir:NaN,manual:true};
+  save();refresh();
+}
+function setRelField(rel,field,v){
+  var st=S(),r=st.rels[rel];if(!r)r=st.rels[rel]={releve:rel,date:'',invoice:'',total_compense:0,a_vous_devoir:NaN,manual:true};
+  if(field==='invoice'||field==='date')r[field]=String(v).trim();
+  else if(field==='ttc'){var inv=r.invoice;if(!inv){alert('Enter the invoice n° first.');return;}var x=st.invs[inv]||(st.invs[inv]={invoice:inv,date:'',ht:NaN,ttc:NaN,manual:true});x.ttc=v===''?NaN:num(v);}
+  else r[field]=v===''?NaN:num(v);
+  save();refresh();
+}
+function setCash(rel,field,v){var st=S();st.cash[rel]=st.cash[rel]||{};st.cash[rel][field]=v===''?null:num(v);save();refresh();}
+function delRel(rel){if(!confirm('Remove relevé '+rel+' figures?'))return;delete S().rels[rel];save();refresh();}
+
+/* ================================================================
+   4. DB export
+   ================================================================ */
+function uploadDb(el){
+  var f=el.files[0];if(!f||!libsOk())return;
+  readSheets(f).then(function(sheets){
+    var rows=sheets[Object.keys(sheets)[0]];if(!rows.length)throw new Error('empty file');
+    var hdr=rows[0].map(normH),ci=-1;
+    for(var i=0;i<hdr.length;i++)if(/checkout/i.test(hdr[i])){ci=i;break;}
+    if(ci<0)for(var c=0;c<hdr.length&&ci<0;c++){var k=0;for(var r=1;r<Math.min(rows.length,8);r++)if(/^\d{5,}$/.test(idStr(rows[r][c])))k++;if(k>=2)ci=c;}
+    if(ci<0)throw new Error('no checkout ID column found');
+    var ids={};rows.slice(1).forEach(function(r){var v=idStr(r[ci]);if(v)ids[v]=1;});
+    var st=S();st.db=Object.keys(ids);st.dbFile=f.name+' — '+st.db.length+' IDs (column "'+hdr[ci]+'")';save();refresh();
+  }).catch(function(e){alert('Could not read database export: '+e.message);}).finally(function(){el.value='';});
+}
+function clearDb(){var st=S();st.db=null;st.dbFile='';save();refresh();}
+
+/* ================================================================
+   RECONCILIATION ENGINE
+   ================================================================ */
+function recompute(){
+  var st=S(),thr=st.thr||0.8;
+  var orders=st.orders.map(function(o){var c={};for(var k in o)c[k]=o[k];return c;});
+  var lines=Object.keys(st.colls).map(function(k){var l=st.colls[k],c={};for(var x in l)c[x]=l[x];return c;});
+  var hoRid={},storeByRid={},cpByRid={};
+  orders.forEach(function(o){hoRid[o.rid]=1;if(!storeByRid[o.rid])storeByRid[o.rid]=o.store;if(!cpByRid[o.rid])cpByRid[o.rid]=o.cp;});
+  var lastBatch=st.batch||0;
+
+  // ---- classify collection lines
+  var invToRel={};for(var rk in st.rels){if(st.rels[rk].invoice)invToRel[st.rels[rk].invoice]=rk;}
+  lines.forEach(function(l){
+    l.store=storeByRid[l.rid]||l.debtor;
+    l.inHandover=!!hoRid[l.rid];
+    l.isNew=l.batch===lastBatch&&lastBatch>1;
+    l.split=r2(l.amt-l.p-l.pen);   // should be 0
+    if(l.vous){
+      l.relShown=l.inv?(invToRel[l.inv]||''):'';
+      l.status=l.inv?'Fee on invoice '+l.inv:(l.fee>0?'Fee due – not yet invoiced':'No SCAMP fee');
+    }else{
+      l.relShown=l.rel;
+      l.status=l.rel?('On relevé '+l.rel+(l.inv?' / invoice '+l.inv:'')):'Collected – not yet on a relevé';
+    }
+  });
+  lines.sort(function(a,b){return (a.date||'').localeCompare(b.date||'')||(+a.enc)-(+b.enc);});
+
+  // ---- order book
+  var coDue={};orders.forEach(function(o){var d=o.due||'9999-12-31';if(!coDue[o.checkout]||d<coDue[o.checkout])coDue[o.checkout]=d;});
+  orders.forEach(function(o){o.coDue=coDue[o.checkout];o.open=r2(o.amt);o.dueK=o.due||'9999-12-31';});
+  orders.sort(function(a,b){return a.rid.localeCompare(b.rid)||a.coDue.localeCompare(b.coDue)||cmpId(a.checkout,b.checkout)||a.dueK.localeCompare(b.dueK)||cmpId(a.order,b.order);});
+  var byRid={};orders.forEach(function(o){(byRid[o.rid]=byRid[o.rid]||[]).push(o);});
+
+  // ---- allocation: principal of each collection, in date order
+  var alloc=[];   // {line, o (order or null), p, pen, fee}
+  lines.forEach(function(l){
+    var mine=byRid[l.rid]||[],p=r2(l.p),applied=[],how;
+    if(p>0){
+      var eo=null;for(var i=0;i<mine.length;i++){var o=mine[i];if(Math.abs(o.open-r2(o.amt))<0.005&&Math.abs(r2(o.amt)-p)<0.005){eo=o;break;}}
+      if(eo){applied=[[eo,p]];how='Matched to order';}
+      else{
+        var cos={},corder=[];mine.forEach(function(o){if(!cos[o.checkout]){cos[o.checkout]={open:0,amt:0,due:o.coDue,orders:[]};corder.push(o.checkout);}var c=cos[o.checkout];c.open+=o.open;c.amt+=o.amt;c.orders.push(o);});
+        var cands=corder.filter(function(k){var c=cos[k];return Math.abs(c.open-c.amt)<0.005&&Math.abs(r2(c.amt)-p)<0.005;});
+        cands.sort(function(a,b){return cos[a].due.localeCompare(cos[b].due);});
+        if(cands.length){applied=cos[cands[0]].orders.map(function(o){return [o,o.open];});how='Matched to checkout';}
+        else{
+          var rest=p;how='Oldest due checkout first';
+          for(var j=0;j<mine.length&&rest>0.004;j++){var take=r2(Math.min(mine[j].open,rest));if(take>0){applied.push([mine[j],take]);rest=r2(rest-take);}}
+          if(rest>0.004)applied.push([null,rest]);
+        }
+      }
+    }else{applied=[[mine[0]||null,0]];how='Penalty / €40 fees only – no principal';}
+    l.how=how;
+    var tot=applied.reduce(function(a,x){return a+x[1];},0),sp=0,sf=0;
+    applied.forEach(function(x,i){
+      var share=tot>0?x[1]/tot:1/applied.length,last=i===applied.length-1;
+      var pen=last?r2(l.pen-sp):r2(l.pen*share),fee=last?r2(l.fee-sf):r2(l.fee*share);sp+=pen;sf+=fee;
+      if(x[0])x[0].open=r2(x[0].open-x[1]);
+      alloc.push({line:l,o:x[0],p:x[1],pen:pen,fee:fee});
+    });
+    l.to=uniq(alloc.filter(function(a){return a.line===l&&a.o;}).map(function(a){return a.o.checkout;}));
+  });
+
+  // ---- SCAMP file per retailer
+  var ridDos={};lines.forEach(function(l){if(l.dossier&&!ridDos[l.rid])ridDos[l.rid]=l.dossier;});
+  var dosMatches=[];
+  if(st.dossiers.length){
+    var rids=Object.keys(storeByRid);
+    st.dossiers.forEach(function(d){
+      if(st.overrides[d.dossier]){ridDos[st.overrides[d.dossier]]=d.dossier;return;}
+      if(d.rid&&hoRid[d.rid]){if(!ridDos[d.rid])ridDos[d.rid]=d.dossier;return;}
+      var have=false;for(var r in ridDos)if(ridDos[r]===d.dossier){have=true;break;}if(have)return;
+      var n=normTxt(d.debtor),best=null,bs=0;
+      rids.forEach(function(r){var s=normTxt(storeByRid[r]);if(!s)return;var sc=sim(n,s);if(s&&(n.indexOf(s)>-1||s.indexOf(n)>-1))sc=Math.max(sc,0.95);if(d.cp&&cpByRid[r]&&String(cpByRid[r]).slice(0,4)===String(d.cp).slice(0,4))sc+=0.05;if(sc>bs){bs=sc;best=r;}});
+      if(best&&bs>=0.6&&!ridDos[best])ridDos[best]=d.dossier;
+      dosMatches.push({dossier:d.dossier,debtor:d.debtor,cp:d.cp,rid:best,store:best?storeByRid[best]:'',score:bs});
+    });
+  }
+
+  // ---- checkouts
+  var coMap={},coList=[];
+  orders.forEach(function(o){
+    var c=coMap[o.checkout];
+    if(!c){c=coMap[o.checkout]={checkout:o.checkout,rid:o.rid,store:o.store,ref:o.ref,orders:[],due:o.coDue==='9999-12-31'?'':o.coDue,hdates:[],amt:0,p:0,pen:0,fee:0,pays:[],how:[],by:{},relinv:[]};coList.push(c);}
+    c.orders.push(o);c.amt+=o.amt;if(o.hdate&&c.hdates.indexOf(o.hdate)<0)c.hdates.push(o.hdate);
+  });
+  alloc.forEach(function(a){
+    if(!a.o)return;var c=coMap[a.o.checkout];
+    c.p+=a.p;c.pen+=a.pen;c.fee+=a.fee;
+    var pe=null;for(var i=0;i<c.pays.length;i++)if(c.pays[i].line===a.line){pe=c.pays[i];break;}
+    if(!pe){pe={line:a.line,p:0};c.pays.push(pe);}pe.p+=a.p;
+    if(c.how.indexOf(a.line.how)<0)c.how.push(a.line.how);
+    c.by[a.line.vous?'vous':'nous']=1;
+    var ri=a.line.vous?(a.line.inv?((a.line.relShown?a.line.relShown+' / ':'')+a.line.inv):(a.line.fee>0?'fee not invoiced':'no fee')):(a.line.rel?a.line.rel+' / '+(a.line.inv||'?'):'not on a relevé yet');
+    if(c.relinv.indexOf(ri)<0)c.relinv.push(ri);
+  });
+  var opened=st.dossiers.length>0;
+  coList.forEach(function(c){
+    c.amt=r2(c.amt);c.p=r2(c.p);c.pen=r2(c.pen);c.fee=r2(c.fee);
+    c.pct=c.amt>0?c.p/c.amt:0;c.out=r2(c.amt-c.p);c.total=r2(c.p+c.pen);
+    c.ready=c.amt>0&&c.pct>=thr-1e-9;
+    c.byTxt=c.by.nous&&c.by.vous?'Both':(c.by.nous?'Nous – SCAMP':(c.by.vous?'Vous – AKS / brand':''));
+    c.cashAt=c.by.nous&&c.by.vous?'SCAMP transfer + AKS / brand':(c.by.nous?'SCAMP transfer':(c.by.vous?'AKS / brand directly':''));
+    c.ordersPaid=c.orders.filter(function(o){return o.amt>0&&o.open<=0.005;}).map(function(o){return o.order;});
+    c.dossier=ridDos[c.rid]||'';
+    c.status=(opened&&!c.dossier&&!c.p)?'Claim not opened by SCAMP yet':(c.pct>=0.9999?'Fully recovered':(c.p>0?'Partially recovered':'Open – nothing collected yet'));
+    c.paysTxt=c.pays.map(function(x){return x.line.enc+' / '+dmy(x.line.date)+' / € '+fmt(x.p);});
+    c.handover=c.hdates.sort().map(dmy).join(', ');
+  });
+  coList.sort(function(a,b){return a.store.toUpperCase().localeCompare(b.store.toUpperCase())||a.rid.localeCompare(b.rid)||(a.due||'').localeCompare(b.due||'')||cmpId(a.checkout,b.checkout);});
+
+  // ---- retailers
+  var rets={},retList=[];
+  coList.forEach(function(c){
+    var r=rets[c.rid];if(!r){r=rets[c.rid]={rid:c.rid,store:c.store,dossier:ridDos[c.rid]||'',hdates:[],n:0,amt:0,applied:0,ready:0,full:0,lines:[]};retList.push(r);}
+    r.n++;r.amt+=c.amt;r.applied+=c.p;if(c.ready)r.ready++;if(c.pct>=0.9999)r.full++;
+    c.hdates.forEach(function(h){if(r.hdates.indexOf(h)<0)r.hdates.push(h);});
+  });
+  lines.forEach(function(l){if(rets[l.rid])rets[l.rid].lines.push(l);});
+  retList.forEach(function(r){
+    r.amt=r2(r.amt);r.applied=r2(r.applied);
+    r.total=r2(sum(r.lines,'amt'));r.pc=r2(sum(r.lines,'p'));r.pen=r2(sum(r.lines,'pen'));r.fee=r2(sum(r.lines,'fee'));
+    r.out=r2(r.amt-r.applied);r.pct=r.amt>0?r.applied/r.amt:0;
+    var bys={};r.lines.forEach(function(l){bys[l.vous?'v':'n']=1;});
+    r.by=bys.n&&bys.v?'Both':(bys.n?'Nous – SCAMP':(bys.v?'Vous – AKS / brand':''));
+    var hows={};r.lines.forEach(function(l){if(l.how&&l.how.indexOf('only')<0)hows[l.how]=1;});var hk=Object.keys(hows);
+    if(!r.lines.length)r.how='';
+    else if(hk.every(function(h){return h==='Matched to order'||h==='Matched to checkout';}))r.how='Specific order / checkout';
+    else if(hk.length===1&&hk[0]==='Oldest due checkout first')r.how=r.lines.filter(function(l){return l.p>0;}).length>1?'Instalments – oldest due checkout first':'General payment – oldest due checkout first';
+    else r.how='Mixed – specific + oldest due first';
+    r.status=(opened&&!r.dossier&&!r.lines.length)?'No SCAMP file – claim not opened':(r.pct>=0.9999?'Fully recovered':(r.applied>0?'Partially recovered':'Open – nothing collected yet'));
+    r.handover=r.hdates.sort().map(dmy).join(', ');
+  });
+  retList.sort(function(a,b){return a.store.toUpperCase().localeCompare(b.store.toUpperCase());});
+
+  // ---- relevés / invoices
+  var relKeys={};
+  for(var k in st.rels)relKeys[k]=1;
+  lines.forEach(function(l){if(!l.vous&&l.rel)relKeys[l.rel]=1;});
+  var relRows=Object.keys(relKeys).sort(function(a,b){return +a-+b;}).map(function(rel){
+    var R=st.rels[rel]||{releve:rel,missing:true,total_compense:0,a_vous_devoir:NaN};
+    var nous=lines.filter(function(l){return !l.vous&&l.rel===rel;});
+    var inv=R.invoice||mostCommon(nous.map(function(l){return l.inv;}).filter(Boolean))||'';
+    var vous=inv?lines.filter(function(l){return l.vous&&l.inv===inv;}):[];
+    var I=inv?st.invs[inv]:null;
+    var row={rel:rel,date:R.date||'',inv:inv,nous:r2(sum(nous,'amt')),vous:r2(sum(vous,'amt')),feeN:r2(sum(nous,'fee')),feeV:r2(sum(vous,'fee')),
+      compense:+R.total_compense||0,devoir:R.a_vous_devoir,ttcScamp:I?I.ttc:NaN,relFile:R.file||'',invFile:I&&I.file||'',missing:!!R.missing,manual:!!R.manual,hasInvPdf:!!(I&&I.file),
+      cash:st.cash[rel]||{}};
+    row.ht=r2(row.feeN+row.feeV);row.ttc=r2(row.ht*1.2);
+    row.chkInv=isNaN(row.ttcScamp)?NaN:r2(row.ttc-row.ttcScamp);
+    row.chkOwed=isNaN(row.devoir)?NaN:r2(row.nous-row.compense-row.devoir);
+    row.difRec=row.cash.received==null?NaN:r2(row.cash.received-row.devoir);
+    row.difPaid=row.cash.paid==null?NaN:r2(row.cash.paid-(isNaN(row.ttcScamp)?row.ttc:row.ttcScamp)-0);
+    return row;
+  });
+  // invoices with vous fees but no relevé row
+  var relInv={};relRows.forEach(function(r){if(r.inv)relInv[r.inv]=1;});
+  var orphanInv=uniq(lines.filter(function(l){return l.vous&&l.inv&&!relInv[l.inv];}).map(function(l){return l.inv;}));
+  orphanInv.forEach(function(inv){var vous=lines.filter(function(l){return l.vous&&l.inv===inv;}),I=st.invs[inv];
+    var row={rel:'',date:I?I.date:'',inv:inv,nous:0,vous:r2(sum(vous,'amt')),feeN:0,feeV:r2(sum(vous,'fee')),compense:0,devoir:NaN,ttcScamp:I?I.ttc:NaN,invFile:I&&I.file||'',missing:true,cash:{},orphan:true};
+    row.ht=row.feeV;row.ttc=r2(row.ht*1.2);row.chkInv=isNaN(row.ttcScamp)?NaN:r2(row.ttc-row.ttcScamp);row.chkOwed=NaN;row.difRec=NaN;row.difPaid=NaN;relRows.push(row);});
+  var pend={
+    nous:lines.filter(function(l){return !l.vous&&!l.rel;}),
+    vousFee:lines.filter(function(l){return l.vous&&!l.inv&&l.fee>0;}),
+    vousNoFee:lines.filter(function(l){return l.vous&&!l.inv&&!(l.fee>0);})
+  };
+
+  // ---- flags
+  var flags=[];
+  var unk=lines.filter(function(l){return !l.inHandover;});
+  if(unk.length)flags.push({lvl:'red',title:'Collections for retailers not in the claims file',txt:'SCAMP\'s "Réf. client" doesn\'t match any retailer ID handed over — check the ID with SCAMP or update the claims file. Their principal is not applied to any checkout.',rows:unk.map(function(l){return [l.enc,dmy(l.date),l.rid||'(blank)',l.debtor,l.vous?'vous':'nous',fmt(l.amt)];}),cols:['Enc. n°','Date','Réf. client','Debtor','By','Amount']});
+  var over=alloc.filter(function(a){return !a.o&&a.p>0&&a.line.inHandover;});
+  if(over.length)flags.push({lvl:'red',title:'Principal collected above the amount handed over',txt:'More principal than the retailer\'s open checkouts — not applied. Check for a missing claim or a SCAMP error.',rows:over.map(function(a){return [a.line.enc,dmy(a.line.date),a.line.rid,a.line.store,fmt(a.p)];}),cols:['Enc. n°','Date','Retailer ID','Store','Unapplied principal']});
+  var bad=lines.filter(function(l){return Math.abs(l.split)>0.005;});
+  if(bad.length)flags.push({lvl:'red',title:'Amount collected is below the principal',txt:'SCAMP reports less cash than the principal on these lines — ask SCAMP to correct their extract. The principal (Rub. 1) is still what is applied.',rows:bad.map(function(l){return [l.enc,dmy(l.date),l.store,fmt(l.amt),fmt(l.p),fmt(l.split)];}),cols:['Enc. n°','Date','Store','Amount collected','Principal','Gap']});
+  var fixed=lines.filter(function(l){return l.fix&&Math.abs(l.split)<=0.005;});
+  if(fixed.length)flags.push({lvl:'amber',title:'SCAMP extract inconsistencies — corrected automatically',txt:'On these lines SCAMP\'s columns disagree with each other. The tool kept the figures that add up (principal + penalty fees = amount collected, as on SCAMP\'s invoice). If a later extract fixes the line, it replaces this one. Worth mentioning to SCAMP.',rows:fixed.map(function(l){return [l.enc,dmy(l.date),l.store,l.vous?'vous':'nous',fmt(l.amt),l.fix,l.file];}),cols:['Enc. n°','Date','Store','By','Amount kept','What was corrected','File']});
+  var feeOdd=lines.filter(function(l){return l.fee>0&&Math.abs(l.fee-l.amt*0.13)>0.02;});
+  if(feeOdd.length)flags.push({lvl:'info',title:'SCAMP fee is not 13% of the amount collected',txt:'Check against the fee agreement.',rows:feeOdd.map(function(l){return [l.enc,dmy(l.date),l.store,fmt(l.amt),fmt(l.fee),pct(l.amt?l.fee/l.amt:0)];}),cols:['Enc. n°','Date','Store','Amount','Fee HT','Rate']});
+  relRows.forEach(function(r){
+    if(Math.abs(r.chkInv)>0.005)flags.push({lvl:'red',title:'Invoice '+r.inv+': TTC doesn\'t match the collection lines',txt:'Fees on the lines × 1,20 = '+fmt(r.ttc)+' vs invoice '+fmt(r.ttcScamp)+' (gap '+fmt(r.chkInv)+'). A collection line may be missing — upload the latest extract.'});
+    if(Math.abs(r.chkOwed)>0.005)flags.push({lvl:'red',title:'Relevé '+r.rel+': amount owed doesn\'t match the collection lines',txt:'Nous collections − compensé = '+fmt(r.nous-r.compense)+' vs "A vous devoir" '+fmt(r.devoir)+' (gap '+fmt(r.chkOwed)+').'});
+    if(r.missing&&r.rel)flags.push({lvl:'amber',title:'Relevé '+r.rel+' PDF not loaded',txt:'Collection lines refer to relevé '+r.rel+(r.inv?' / invoice '+r.inv:'')+'. Upload its PDF (or add the figures manually) to check it.'});
+    if(r.inv&&!r.hasInvPdf&&!(st.invs[r.inv]&&!isNaN(st.invs[r.inv].ttc)))flags.push({lvl:'amber',title:'Invoice '+r.inv+' PDF not loaded',txt:'Upload SCAMP invoice '+r.inv+' to check its total.'});
+  });
+  var exl=Object.keys(st.excluded).map(function(k){return st.excluded[k];});
+  if(exl.length)flags.push({lvl:'amber',title:'Lines excluded (impayé / annulé in SCAMP\'s extract)',txt:'Not counted anywhere.',rows:exl.map(function(l){return [l.enc,dmy(l.date),l.debtor,fmt(l.amt),l.why];}),cols:['Enc. n°','Date','Debtor','Amount','Reason']});
+  if(pend.nous.length)flags.push({lvl:'info',title:'Collected by SCAMP — not on a relevé yet',txt:'€ '+fmt(sum(pend.nous,'amt'))+' should appear on SCAMP\'s next relevé.'});
+  if(pend.vousFee.length)flags.push({lvl:'info',title:'Vous collections — SCAMP fee not invoiced yet',txt:'€ '+fmt(sum(pend.vousFee,'fee'))+' HT should appear on SCAMP\'s next invoice.',rows:pend.vousFee.map(function(l){return [l.enc,dmy(l.date),l.store,fmt(l.amt),fmt(l.fee)];}),cols:['Enc. n°','Date','Store','Amount','Fee HT']});
+  if(pend.vousNoFee.length)flags.push({lvl:'info',title:'Vous collections with no SCAMP fee',txt:'Paid directly to AKS / the brand; SCAMP charges nothing on these (so far).',rows:pend.vousNoFee.map(function(l){return [l.enc,dmy(l.date),l.store,fmt(l.amt)];}),cols:['Enc. n°','Date','Store','Amount']});
+  var intr=lines.filter(function(l){return l.interest>0;});
+  if(intr.length)flags.push({lvl:'info',title:'Late interest counted by SCAMP (Rub. 2)',txt:'€ '+fmt(sum(intr,'interest'))+' on '+intr.length+' lines — not in the amount collected or remitted. For information.'});
+  if(opened){
+    var notOpened=retList.filter(function(r){return !r.dossier&&!r.lines.length;});
+    if(notOpened.length)flags.push({lvl:'amber',title:'Retailers handed over with no SCAMP file',txt:notOpened.length+' retailers, € '+fmt(sum(notOpened,'amt'))+' principal. Check with SCAMP (recent handovers may simply not be opened yet).',rows:notOpened.map(function(r){return [r.rid,r.store,r.handover,fmt(r.amt)];}),cols:['Retailer ID','Store','Handover date(s)','Principal']});
+    var low=dosMatches.filter(function(m){return m.score<0.9;});
+    if(low.length)flags.push({lvl:'amber',title:'SCAMP files matched to a retailer by name only',txt:'Low-confidence matches — confirm, or type the right retailer ID.',rows:low.map(function(m){return [m.dossier,m.debtor,m.cp,(m.rid||'')+' '+(m.store||''),m.score.toFixed(2),'<input type="text" style="width:90px" placeholder="retailer ID" value="'+esc(st.overrides[m.dossier]||'')+'" onchange="setOverride(\''+m.dossier+'\',this.value)">'];}),cols:['SCAMP file','Debtor','CP','Best match','Score','Override'],raw:true});
+  }
+  if(st.hoFlags&&st.hoFlags.length)flags.push({lvl:'info',title:'Handover dates read as DD/MM/YYYY',txt:'Some handover dates could be read either way (e.g. 02/10/2026); they were read as day/month as the claims file\'s Read Me says.'});
+
+  RES={lines:lines,alloc:alloc,cos:coList,rets:retList,rels:relRows,pend:pend,flags:flags,thr:thr,opened:opened};
+}
+function setOverride(dos,v){var st=S();v=idStr(v);if(v)st.overrides[dos]=v;else delete st.overrides[dos];save();refresh();}
+function sum(a,k){return a.reduce(function(s,x){return s+(+x[k]||0);},0);}
+function cmpId(a,b){var x=+a,y=+b;if(!isNaN(x)&&!isNaN(y))return x-y;return String(a).localeCompare(String(b));}
+function mostCommon(a){var c={},b=null,bn=0;a.forEach(function(x){c[x]=(c[x]||0)+1;if(c[x]>bn){bn=c[x];b=x;}});return b;}
+function sim(a,b){ // bigram Dice similarity
+  if(!a||!b)return 0;if(a===b)return 1;
+  var bg=function(s){var o={};for(var i=0;i<s.length-1;i++){var g=s.substr(i,2);o[g]=(o[g]||0)+1;}return o;};
+  var A=bg(a),B=bg(b),n=0,ta=0,tb=0;for(var g in A){ta+=A[g];if(B[g])n+=Math.min(A[g],B[g]);}for(var h in B)tb+=B[h];
+  return ta+tb?2*n/(ta+tb):0;
+}
+
+/* ================================================================
+   RENDER
+   ================================================================ */
+function refresh(){
+  recompute();
+  var st=S();
+  document.querySelectorAll('.pfname').forEach(function(e){e.textContent=PF[cur].name;});
+  document.getElementById('thr').value=Math.round((st.thr||0.8)*100);
+  document.getElementById('nc-ho').textContent=uniq(st.orders.map(function(o){return o.checkout;})).length;
+  document.getElementById('nc-col').textContent=RES.lines.length;
+  document.getElementById('nc-rel').textContent=RES.rels.length;
+  var ready=techRows();document.getElementById('nc-tech').textContent=ready.length;
+  var nf=RES.flags.filter(function(f){return f.lvl!=='info';}).length,ncg=document.getElementById('nc-gap');ncg.textContent=nf;ncg.classList.toggle('warn',nf>0);
+  var lastData=RES.lines.reduce(function(m,l){return l.date>m?l.date:m;},'');
+  document.getElementById('hm-data').textContent=PF[cur].name+' · '+st.orders.length+' orders · '+RES.lines.length+' collections'+(lastData?' · data to '+dmy(lastData):'');
+  renderHandover();renderCollections();renderReleves();renderCheckouts();renderTech();renderRetailers();renderGaps();
+}
+
+function met(label,val,sub,cls){return '<div class="met '+(cls||'')+'"><div class="ml">'+label+'</div><div class="mv">'+val+'</div>'+(sub?'<div class="ms">'+sub+'</div>':'')+'</div>';}
+
+function renderCollections(){
+  var st=S();
+  var fl=st.collFiles.slice().sort(function(a,b){return (a.date||'').localeCompare(b.date||'');});
+  document.getElementById('col-files').innerHTML=(fl.length?fl.map(function(f){return '• '+esc(f.name)+(f.date?' ('+dmy(f.date)+')':'')+' — '+f.added+' new, '+f.updated+' updated';}).join('<br>'):'None yet.')+(st.dosFile?'<br>• SCAMP files table: '+esc(st.dosFile)+' ('+st.dossiers.length+' files)':'');
+  var L=RES.lines,nous=L.filter(function(l){return !l.vous;}),vous=L.filter(function(l){return l.vous;});
+  document.getElementById('col-mets').innerHTML=L.length?(
+    met('Total recovered','€ '+fmt(sum(L,'amt')),L.length+' collections')+
+    met('Collected by SCAMP – nous','€ '+fmt(sum(nous,'amt')),nous.length+' lines')+
+    met('Collected by AKS / brand – vous','€ '+fmt(sum(vous,'amt')),vous.length+' lines')+
+    met('Principal','€ '+fmt(sum(L,'p')),'settles checkouts','la')+
+    met('Penalty / €40 fees','€ '+fmt(sum(L,'pen')),'on top of principal')+
+    met('SCAMP fees HT','€ '+fmt(sum(L,'fee')),'TTC € '+fmt(r2(sum(L,'fee')*1.2)),'fa')):'';
+  var by=document.getElementById('col-by').value,nw=document.getElementById('col-new').value,q=(document.getElementById('col-q').value||'').toUpperCase();
+  var rows=L.filter(function(l){return (!by||(by==='vous')===l.vous)&&(!nw||l.isNew)&&(!q||(l.store+' '+l.rid+' '+l.enc+' '+l.dossier+' '+l.to.join(' ')).toUpperCase().indexOf(q)>-1);});
+  var h='';
+  if(!rows.length)h='<tr><td colspan="17" class="empty">'+(L.length?'No match.':'No collections loaded. Upload SCAMP\'s Table Encaissements above.')+'</td></tr>';
+  rows.slice().reverse().forEach(function(l){
+    h+='<tr><td class="mono">'+esc(l.enc)+(l.isNew?' '+badge('New','bl'):'')+'</td><td class="mono nw">'+dmy(l.date)+'</td><td class="mono">'+esc(l.rid)+(l.inHandover?'':' '+badge('not handed over','br'))+'</td><td>'+esc(l.store)+'</td><td class="mono">'+esc(l.dossier)+'</td>'
+      +'<td>'+(l.vous?badge('Vous','bb'):badge('Nous','bg'))+'</td><td class="small">'+esc(l.mode)+'</td>'
+      +'<td class="r mono">'+fmt(l.amt)+'</td><td class="r mono">'+fmtz(l.p)+'</td><td class="r mono">'+fmtz(l.pen)+(Math.abs(l.split)>0.005?' '+badge('check','br'):(l.fix?' <span class="badge ba" title="'+esc(l.fix)+'">corrected</span>':''))+'</td><td class="r mono">'+fmtz(l.fee)+'</td><td class="r mono">'+fmtz(r2(l.fee*1.2))+'</td>'
+      +'<td class="mono">'+esc(l.relShown||'')+'</td><td class="mono">'+esc(l.inv||'')+'</td><td class="small nw">'+esc(l.status)+'</td><td class="mono">'+esc(l.to.join(', '))+'</td>'
+      +'<td><button class="btn bsm bgh" title="Remove this line" onclick="removeLine(\''+l.enc+'\')">×</button></td></tr>';
+  });
+  if(rows.length){h+='<tr class="tot"><td colspan="7">Total ('+rows.length+')</td><td class="r mono">'+fmt(sum(rows,'amt'))+'</td><td class="r mono">'+fmt(sum(rows,'p'))+'</td><td class="r mono">'+fmt(sum(rows,'pen'))+'</td><td class="r mono">'+fmt(sum(rows,'fee'))+'</td><td class="r mono">'+fmt(r2(sum(rows,'fee')*1.2))+'</td><td colspan="5"></td></tr>';}
+  document.getElementById('col-tb').innerHTML=h;
+}
+
+function chk(v){if(isNaN(v))return '<span class="small">—</span>';return Math.abs(v)<0.005?'<span class="chk0">0,00 ✓</span>':'<span class="chkx">'+fmt(v)+'</span>';}
+function renderReleves(){
+  var st=S(),rows=RES.rels,h='';
+  if(!rows.length)h='<tr><td colspan="19" class="empty">No relevé yet. Upload SCAMP\'s relevé and invoice PDFs above — relevés referred to by the collection lines also appear here.</td></tr>';
+  rows.forEach(function(r){
+    var relCell=r.rel?esc(r.rel)+(r.relFile?' <span class="small" title="'+esc(r.relFile)+'">📄</span>':(r.missing?' '+badge('PDF missing','ba'):(r.manual?' '+badge('manual','bgr'):''))):'<span class="small">(invoice only)</span>';
+    var manual=r.rel&&!r.relFile;
+    var inp=function(field,val,w){return '<input type="text" class="cash" style="width:'+(w||90)+'px;background:#fff;border-color:var(--border)" value="'+(isNaN(val)||val===''?'':esc(typeof val==='number'?fmt(val):val))+'" onchange="setRelField(\''+r.rel+'\',\''+field+'\',this.value)">';};
+    h+='<tr><td class="mono nw">'+relCell+'</td>'
+      +'<td class="mono">'+(manual?inp('date',r.date,80):esc(r.date))+'</td>'
+      +'<td class="mono">'+(manual?inp('invoice',r.inv,60):esc(r.inv))+(r.invFile?' <span class="small" title="'+esc(r.invFile)+'">📄</span>':'')+'</td>'
+      +'<td class="r mono">'+fmt(r.nous)+'</td><td class="r mono">'+fmtz(r.vous)+'</td><td class="r mono">'+fmt(r.feeN)+'</td><td class="r mono">'+fmtz(r.feeV)+'</td><td class="r mono">'+fmt(r.ht)+'</td><td class="r mono">'+fmt(r.ttc)+'</td>'
+      +'<td class="r mono">'+(r.hasInvPdf||!r.inv||!r.rel?(isNaN(r.ttcScamp)?'—':fmt(r.ttcScamp)):inp('ttc',r.ttcScamp))+'</td><td class="r mono">'+chk(r.chkInv)+'</td>'
+      +'<td class="r mono">'+(manual?inp('total_compense',r.compense):fmtz(r.compense))+'</td>'
+      +'<td class="r mono">'+(manual?inp('a_vous_devoir',r.devoir):(isNaN(r.devoir)?'—':fmt(r.devoir)))+'</td><td class="r mono">'+chk(r.chkOwed)+'</td>'
+      +'<td class="r">'+(r.rel?'<input type="text" class="cash" value="'+(r.cash.received==null?'':fmt(r.cash.received))+'" onchange="setCash(\''+r.rel+'\',\'received\',this.value)">':'')+'</td><td class="r mono">'+(isNaN(r.difRec)?'<span class="small">to confirm</span>':chk(r.difRec))+'</td>'
+      +'<td class="r">'+(r.rel?'<input type="text" class="cash" value="'+(r.cash.paid==null?'':fmt(r.cash.paid))+'" onchange="setCash(\''+r.rel+'\',\'paid\',this.value)">':'')+'</td><td class="r mono">'+(isNaN(r.difPaid)?'<span class="small">to confirm</span>':chk(r.difPaid))+'</td>'
+      +'<td>'+(st.rels[r.rel]?'<button class="btn bsm bgh" onclick="delRel(\''+r.rel+'\')" title="Remove relevé figures">×</button>':'')+'</td></tr>';
+  });
+  if(rows.length){
+    var T=function(k){return sum(rows.filter(function(r){return !isNaN(r[k]);}),k);};
+    h+='<tr class="tot"><td colspan="3">Total</td><td class="r mono">'+fmt(T('nous'))+'</td><td class="r mono">'+fmt(T('vous'))+'</td><td class="r mono">'+fmt(T('feeN'))+'</td><td class="r mono">'+fmt(T('feeV'))+'</td><td class="r mono">'+fmt(T('ht'))+'</td><td class="r mono">'+fmt(T('ttc'))+'</td><td class="r mono">'+fmt(T('ttcScamp'))+'</td><td></td><td class="r mono">'+fmt(T('compense'))+'</td><td class="r mono">'+fmt(T('devoir'))+'</td><td></td><td class="r mono">'+fmt(rows.reduce(function(s,r){return s+(r.cash.received||0);},0))+'</td><td></td><td class="r mono">'+fmt(rows.reduce(function(s,r){return s+(r.cash.paid||0);},0))+'</td><td colspan="2"></td></tr>';
+  }
+  document.getElementById('rel-tb').innerHTML=h;
+  var bad=rows.filter(function(r){return Math.abs(r.chkInv)>0.005||Math.abs(r.chkOwed)>0.005;}),miss=rows.filter(function(r){return r.missing&&r.rel;});
+  document.getElementById('rel-banner').innerHTML=!rows.length?'':(bad.length?'<div class="wb">⚠ '+bad.length+' relevé / invoice check(s) don\'t tie — see the red figures and Gaps &amp; flags.</div>':(miss.length?'<div class="wb">'+miss.length+' relevé(s) referred to by the collection lines have no PDF yet: '+miss.map(function(r){return r.rel;}).join(', ')+'.</div>':'<div class="okb">✓ Every relevé and invoice ties to the collection lines.</div>'));
+  var P=RES.pend;
+  document.getElementById('pend-tb').innerHTML=
+    '<tr><td>Collected by SCAMP – not yet on a relevé</td><td class="r mono">'+fmt(sum(P.nous,'amt'))+'</td><td class="r mono">'+fmt(sum(P.nous,'fee'))+'</td><td class="r mono">'+P.nous.length+'</td></tr>'
+   +'<tr><td>Collected by AKS / brand – SCAMP fee due, not yet invoiced</td><td class="r mono">'+fmt(sum(P.vousFee,'amt'))+'</td><td class="r mono">'+fmt(sum(P.vousFee,'fee'))+'</td><td class="r mono">'+P.vousFee.length+'</td></tr>'
+   +'<tr><td>Collected by AKS / brand – no SCAMP fee</td><td class="r mono">'+fmt(sum(P.vousNoFee,'amt'))+'</td><td class="r mono">–</td><td class="r mono">'+P.vousNoFee.length+'</td></tr>';
+}
+
+function setThr(v){var n=num(v);if(!(n>0&&n<=100))n=80;S().thr=n/100;save();refresh();}
+function statusBadge(s){if(/Fully/.test(s))return badge(s,'bg');if(/Partially/.test(s))return badge(s,'bb');if(/not opened|No SCAMP/.test(s))return badge(s,'ba');return badge(s,'bgr');}
+function ckFiltered(){
+  var f=document.getElementById('ck-st').value,q=(document.getElementById('ck-q').value||'').toUpperCase();
+  return RES.cos.filter(function(c){
+    if(f==='ready'&&!c.ready)return false;if(f==='partial'&&!(c.p>0&&!c.ready))return false;if(f==='open'&&c.p>0)return false;if(f==='notopened'&&c.status.indexOf('not opened')<0)return false;
+    return !q||(c.store+' '+c.rid+' '+c.checkout+' '+c.ref+' '+c.orders.map(function(o){return o.order;}).join(' ')).toUpperCase().indexOf(q)>-1;
+  });
+}
+function renderCheckouts(){
+  var C=RES.cos,ready=C.filter(function(c){return c.ready;}),tot=r2(sum(C,'amt')),app=r2(sum(C,'p'));
+  var withFile=C.filter(function(c){return c.dossier||c.p>0;}),wfAmt=sum(withFile,'amt');
+  document.getElementById('ck-mets').innerHTML=C.length?(
+    met('Principal handed over','€ '+fmt(tot),C.length+' checkouts · '+RES.rets.length+' retailers')+
+    met('Principal applied','€ '+fmt(app),pct(tot?app/tot:0)+' of handed over'+(RES.opened&&wfAmt?' · '+pct(app/wfAmt)+' of opened claims':''),'la')+
+    met('Penalty / €40 fees collected','€ '+fmt(sum(C,'pen')),'not part of checkouts')+
+    met('SCAMP fees HT','€ '+fmt(sum(RES.lines,'fee')),'on these collections','fa')+
+    met('Ready to mark as paid',String(ready.length),'€ '+fmt(sum(ready,'amt'))+' handed over','la')):'';
+  var rows=ckFiltered(),h='';
+  if(!rows.length)h='<tr><td colspan="19" class="empty">'+(C.length?'No checkout matches this filter.':'Upload the claims handed over file and SCAMP collections to see the reconciliation.')+'</td></tr>';
+  rows.forEach(function(c){
+    h+='<tr class="'+(c.ready?'ready':'')+'"><td class="mono">'+esc(c.checkout)+'</td><td class="mono">'+esc(c.rid)+'</td><td>'+esc(c.store)+'</td><td class="mono">'+esc(c.ref)+'</td><td class="mono wrap" style="min-width:110px">'+esc(c.orders.map(function(o){return o.order;}).join(', '))+'</td><td class="mono nw">'+dmy(c.due)+'</td>'
+      +'<td class="r mono">'+fmt(c.amt)+'</td><td class="r mono">'+fmtz(c.p)+'</td><td class="r mono">'+(c.p?pct(c.pct):'–')+'</td><td class="r mono">'+fmtz(c.out)+'</td>'
+      +'<td class="r mono">'+fmtz(c.pen)+'</td><td class="r mono">'+fmtz(c.total)+'</td><td class="r mono">'+fmtz(c.fee)+'</td>'
+      +'<td class="nw">'+(c.by.nous?badge('Nous','bg')+' ':'')+(c.by.vous?badge('Vous','bb'):'')+'</td><td class="small wrap" style="min-width:150px">'+esc(c.how.join(' + '))+'</td>'
+      +'<td class="mono nw">'+c.paysTxt.map(esc).join('<br>')+'</td><td class="mono nw">'+esc(c.relinv.join(', '))+'</td><td class="mono wrap" style="min-width:90px">'+esc(c.ordersPaid.length&&c.ordersPaid.length<c.orders.length?c.ordersPaid.join(', '):(c.ordersPaid.length?'all':''))+'</td>'
+      +'<td>'+(c.ready?badge('Ready to mark paid','bl')+' ':'')+statusBadge(c.status)+'</td></tr>';
+  });
+  if(rows.length)h+='<tr class="tot"><td colspan="6">Total ('+rows.length+' checkouts)</td><td class="r mono">'+fmt(sum(rows,'amt'))+'</td><td class="r mono">'+fmt(sum(rows,'p'))+'</td><td class="r mono">'+pct(sum(rows,'amt')?sum(rows,'p')/sum(rows,'amt'):0)+'</td><td class="r mono">'+fmt(sum(rows,'out'))+'</td><td class="r mono">'+fmt(sum(rows,'pen'))+'</td><td class="r mono">'+fmt(sum(rows,'total'))+'</td><td class="r mono">'+fmt(sum(rows,'fee'))+'</td><td colspan="6"></td></tr>';
+  document.getElementById('ck-tb').innerHTML=h;
+}
+
+function techRows(){
+  var st=S(),db=st.db?new Set(st.db):null,withOrders=document.getElementById('tech-orders')&&document.getElementById('tech-orders').checked;
+  return RES.cos.filter(function(c){
+    var ok=c.ready||(withOrders&&c.ordersPaid.length>0);
+    return ok&&!(db&&db.has(c.checkout));
+  });
+}
+function renderTech(){
+  var st=S(),rows=techRows(),allReady=RES.cos.filter(function(c){return c.ready;});
+  document.getElementById('db-file').textContent=st.dbFile?'✓ '+st.dbFile:'Any column with "checkout" in the header is used, or the first column of numeric IDs.';
+  var inDb=st.db?allReady.length-allReady.filter(function(c){return st.db.indexOf(c.checkout)<0;}).length:0;
+  document.getElementById('tech-banner').innerHTML=!allReady.length?'':(st.db?'<div class="'+(rows.length?'wb':'okb')+'"><b>'+allReady.length+'</b> checkouts ready to mark as paid — <b>'+inDb+'</b> already in the database, <b>'+allReady.filter(function(c){return st.db.indexOf(c.checkout)<0;}).length+'</b> to ingest.</div>':'<div class="nb"><b>'+allReady.length+'</b> checkouts ready to mark as paid (≥ '+Math.round(RES.thr*100)+'% of principal recovered). Upload a database export to leave out those already ingested.</div>');
+  var h='';
+  if(!rows.length)h='<tr><td colspan="15" class="empty">'+(allReady.length?'Nothing left to ingest.':'No checkout ready to mark as paid yet.')+'</td></tr>';
+  rows.forEach(function(c){
+    var partial=!c.ready;
+    h+='<tr class="'+(c.ready?'ready':'')+'"><td class="mono">'+esc(c.checkout)+'</td><td class="mono wrap" style="min-width:110px">'+esc((partial?c.ordersPaid:c.orders.map(function(o){return o.order;})).join(', '))+(partial?' '+badge('orders only','ba'):'')+'</td><td class="mono">'+esc(c.rid)+'</td><td>'+esc(c.store)+'</td><td class="mono">'+esc(c.ref)+'</td>'
+      +'<td class="r mono">'+fmt(c.amt)+'</td><td class="r mono">'+fmt(c.p)+'</td><td class="r mono">'+pct(c.pct)+'</td><td class="r mono">'+fmtz(c.out)+'</td>'
+      +'<td class="nw">'+(c.by.nous?badge('Nous','bg')+' ':'')+(c.by.vous?badge('Vous','bb'):'')+'</td><td class="small">'+esc(c.cashAt)+'</td><td class="mono nw">'+c.paysTxt.map(esc).join('<br>')+'</td><td class="mono nw">'+esc(c.relinv.join(', '))+'</td>'
+      +'<td class="r mono">'+fmtz(c.pen)+'</td><td class="r mono">'+fmtz(c.fee)+'</td></tr>';
+  });
+  if(rows.length)h+='<tr class="tot"><td colspan="5">Total ('+rows.length+')</td><td class="r mono">'+fmt(sum(rows,'amt'))+'</td><td class="r mono">'+fmt(sum(rows,'p'))+'</td><td></td><td class="r mono">'+fmt(sum(rows,'out'))+'</td><td colspan="4"></td><td class="r mono">'+fmt(sum(rows,'pen'))+'</td><td class="r mono">'+fmt(sum(rows,'fee'))+'</td></tr>';
+  document.getElementById('tech-tb').innerHTML=h;
+  var b=document.getElementById('tech-copy');b.disabled=!rows.length;b.textContent=rows.length?'Copy '+rows.length+' checkout IDs':'Copy checkout IDs';
+}
+function copyTechIds(){
+  var ids=techRows().map(function(c){return c.checkout;}).join('\n');if(!ids)return;
+  var done=function(){toast('✓ Checkout IDs copied');};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ids).then(done).catch(fb);else fb();
+  function fb(){var ta=document.createElement('textarea');ta.value=ids;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);done();}
+}
+
+function renderRetailers(){
+  var f=document.getElementById('ret-st').value,q=(document.getElementById('ret-q').value||'').toUpperCase();
+  var rows=RES.rets.filter(function(r){return (!f||(f==='rec')===(r.lines.length>0))&&(!q||(r.store+' '+r.rid+' '+r.dossier).toUpperCase().indexOf(q)>-1);}),h='';
+  if(!rows.length)h='<tr><td colspan="18" class="empty">'+(RES.rets.length?'No match.':'No claims loaded.')+'</td></tr>';
+  rows.forEach(function(r){
+    h+='<tr><td class="mono">'+esc(r.rid)+'</td><td>'+esc(r.store)+'</td><td class="mono">'+esc(r.dossier)+'</td><td class="mono small">'+esc(r.handover)+'</td><td class="r mono">'+r.n+'</td><td class="r mono">'+fmt(r.amt)+'</td>'
+      +'<td class="nw">'+esc(r.by)+'</td><td class="small">'+esc(r.how)+'</td><td class="r mono">'+(r.lines.length||'')+'</td><td class="r mono">'+fmtz(r.total)+'</td><td class="r mono">'+fmtz(r.pc)+'</td><td class="r mono">'+fmtz(r.applied)+'</td><td class="r mono">'+fmtz(r.pen)+'</td><td class="r mono">'+fmtz(r.fee)+'</td><td class="r mono">'+fmtz(r.out)+'</td><td class="r mono">'+(r.applied?pct(r.pct):'–')+'</td><td class="r mono">'+(r.ready?r.ready+' / '+r.n:'')+'</td><td>'+statusBadge(r.status)+'</td></tr>';
+  });
+  if(rows.length)h+='<tr class="tot"><td colspan="4">Total ('+rows.length+')</td><td class="r mono">'+sum(rows,'n')+'</td><td class="r mono">'+fmt(sum(rows,'amt'))+'</td><td colspan="3"></td><td class="r mono">'+fmt(sum(rows,'total'))+'</td><td class="r mono">'+fmt(sum(rows,'pc'))+'</td><td class="r mono">'+fmt(sum(rows,'applied'))+'</td><td class="r mono">'+fmt(sum(rows,'pen'))+'</td><td class="r mono">'+fmt(sum(rows,'fee'))+'</td><td class="r mono">'+fmt(sum(rows,'out'))+'</td><td class="r mono">'+pct(sum(rows,'amt')?sum(rows,'applied')/sum(rows,'amt'):0)+'</td><td class="r mono">'+sum(rows,'ready')+'</td><td></td></tr>';
+  document.getElementById('ret-tb').innerHTML=h;
+}
+
+function renderGaps(){
+  var F=RES.flags,h='';
+  if(!S().orders.length&&!RES.lines.length){document.getElementById('gap-body').innerHTML='<div class="nb">Load data to see gaps and flags.</div>';return;}
+  if(!F.filter(function(f){return f.lvl!=='info';}).length)h+='<div class="okb">✓ Nothing to fix — the points below are for information.</div>';
+  F.forEach(function(f){
+    var cls=f.lvl==='red'?'br':(f.lvl==='amber'?'ba':'bb'),lbl=f.lvl==='red'?'Action':(f.lvl==='amber'?'Check':'Info');
+    h+='<div class="card"><div class="ct">'+badge(lbl,cls)+' <span style="text-transform:none;letter-spacing:0;font-size:12px;color:var(--teal-deeper)">'+esc(f.title)+'</span></div><div class="small" style="margin-bottom:'+(f.rows?'8px':'0')+'">'+esc(f.txt)+'</div>';
+    if(f.rows){h+='<div class="tw" style="max-height:300px"><table><thead><tr>'+f.cols.map(function(c){return '<th>'+esc(c)+'</th>';}).join('')+'</tr></thead><tbody>'+f.rows.map(function(r){return '<tr>'+r.map(function(v,i){return '<td class="mono">'+(f.raw&&i===r.length-1?v:esc(v))+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div>';}
+    h+='</div>';
+  });
+  document.getElementById('gap-body').innerHTML=h;
+}
+
+/* ================================================================
+   EXPORTS
+   ================================================================ */
+function dl(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);}
+function csvCell(v){v=v==null?'':String(v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function dlCSV(rows,name){dl(new Blob(['﻿'+rows.map(function(r){return r.map(csvCell).join(',');}).join('\n')],{type:'text/csv;charset=utf-8'}),name);}
+function today(){return new Date().toISOString().slice(0,10);}
+function pfSlug(){return cur==='direct'?'AKS_Direct':'OrderPay';}
+function n2(v){return isNaN(v)||v===''?'':r2(v);}
+
+function checkoutRows(list){
+  var out=[['Checkout ID','Retailer ID','Store name','Payment reference','Order IDs','Handover date','Earliest due date','Amount handed over (€)','Principal collected & applied (€)','% recovered','Principal outstanding (€)','Penalty / €40 fees collected (€)','Total amount recovered (€)','SCAMP fee HT on these collections (€)','Collected by','How reconciled','SCAMP collection(s) – n° / date / € principal','SCAMP relevé / invoice','Orders fully recovered','Ready to mark as paid?','Status']];
+  list.forEach(function(c){out.push([c.checkout,c.rid,c.store,c.ref,c.orders.map(function(o){return o.order;}).join(', '),c.handover,dmy(c.due),c.amt,c.p,r2(c.pct*100)/100,c.out,c.pen,c.total,c.fee,c.byTxt,c.how.join(' + '),c.paysTxt.join('; '),c.relinv.join(', '),c.ordersPaid.join(', '),c.ready?'Yes':'No',c.status]);});
+  return out;
+}
+function exportCheckoutsCSV(){if(!RES.cos.length)return alert('Nothing to export yet.');dlCSV(checkoutRows(ckFiltered()),'SCAMP_'+pfSlug()+'_checkout_reconciliation_'+today()+'.csv');}
+function techTable(){
+  var out=[['Checkout ID','Order IDs to mark as paid','Retailer ID','Store name','Payment reference','Amount handed over (€)','Principal collected (€)','% recovered','Principal outstanding (€)','Collected by','Cash received at','SCAMP collection(s) – n° / date / € principal','SCAMP relevé / invoice','Penalty / €40 fees (€)','SCAMP fee HT (€)','Ready to mark as paid?','Stripe transaction ref.']];
+  techRows().forEach(function(c){out.push([c.checkout,(c.ready?c.orders.map(function(o){return o.order;}):c.ordersPaid).join(', '),c.rid,c.store,c.ref,c.amt,c.p,r2(c.pct*100)/100,c.out,c.byTxt,c.cashAt,c.paysTxt.join('; '),c.relinv.join(', '),c.pen,c.fee,c.ready?'Yes – whole checkout':'Orders only',''] );});
+  return out;
+}
+function exportTech(kind){
+  var t=techTable();if(t.length<2)return alert('Nothing to export.');
+  var name='SCAMP_'+pfSlug()+'_for_tech_reconciliation_'+today();
+  if(kind==='csv')return dlCSV(t,name+'.csv');
+  if(!libsOk())return;var wb=XLSX.utils.book_new();addSheet(wb,'For tech reconciliation',t,[12,24,10,28,15,12,12,9,12,16,22,40,16,12,12,18,22]);XLSX.writeFile(wb,name+'.xlsx');
+}
+function lineRows(){
+  var out=[['SCAMP encaissement n°','Collection date','AKS retailer ID','Store name','SCAMP file ref','Collected by','Payment mode','Total amount recovered (€)','Principal – Rub. 1 (€)','Penalty / €40 fees – Rub. 3-11 (€)','Late interest – Rub. 2, not remitted (€)','SCAMP fee HT (€)','VAT 20% (€)','SCAMP fee TTC (€)','Relevé n°','SCAMP invoice n°','Status','How reconciled','Reconciled to checkout(s)','Source file','New in last upload']];
+  RES.lines.forEach(function(l){var v=r2(l.fee*0.2);out.push([l.enc,dmy(l.date),l.rid,l.store,l.dossier,l.vous?'Vous – AKS / brand':'Nous – SCAMP',l.mode,l.amt,l.p,l.pen,l.interest,l.fee,v,r2(l.fee+v),l.relShown||'',l.inv||'',l.status,l.how,l.to.join(', '),l.file,l.isNew?'Yes':'']);});
+  return out;
+}
+function exportCollections(){if(!RES.lines.length)return alert('Nothing to export yet.');dlCSV(lineRows(),'SCAMP_'+pfSlug()+'_collections_'+today()+'.csv');}
+function relTable(){
+  var out=[['Relevé n°','Relevé date','SCAMP invoice n°','Collected by SCAMP – nous (€)','Vous on this invoice (€)','SCAMP fee HT on nous (€)','SCAMP fee HT on vous (€)','Invoice HT (€)','Invoice TTC – calculated (€)','Invoice TTC per SCAMP (€)','Check invoice (€)','Total compensé (€)','Owed to AKS – "A vous devoir" (€)','Check owed (€)','Received from SCAMP (€)','Difference received (€)','Invoice paid to SCAMP (€)','Difference paid (€)']];
+  RES.rels.forEach(function(r){out.push([r.rel,r.date,r.inv,r.nous,r.vous,r.feeN,r.feeV,r.ht,r.ttc,n2(r.ttcScamp),n2(r.chkInv),r.compense,n2(r.devoir),n2(r.chkOwed),r.cash.received==null?'':r.cash.received,n2(r.difRec),r.cash.paid==null?'':r.cash.paid,n2(r.difPaid)]);});
+  var P=RES.pend;out.push([]);out.push(['Not on any SCAMP invoice yet','','','Amount (€)','','Fee HT due (€)']);
+  out.push(['Collected by SCAMP – not yet on a relevé','','',r2(sum(P.nous,'amt')),'',r2(sum(P.nous,'fee'))]);
+  out.push(['Collected by AKS / brand – fee due, not yet invoiced','','',r2(sum(P.vousFee,'amt')),'',r2(sum(P.vousFee,'fee'))]);
+  out.push(['Collected by AKS / brand – no SCAMP fee','','',r2(sum(P.vousNoFee,'amt'))]);
+  return out;
+}
+function exportRelevesCSV(){if(!RES.rels.length)return alert('Nothing to export yet.');dlCSV(relTable(),'SCAMP_'+pfSlug()+'_releves_invoices_'+today()+'.csv');}
+function retTable(){
+  var out=[['AKS retailer ID','Store name','SCAMP file ref','Handover date(s)','Checkouts handed over','Principal handed over (€)','Collected by','How collected','SCAMP collections (#)','Total amount recovered (€)','Principal collected (€)','Principal applied to checkouts (€)','Penalty / €40 fees (€)','SCAMP fees HT (€)','Principal outstanding (€)','% recovered','Checkouts ready to mark as paid','Status']];
+  RES.rets.forEach(function(r){out.push([r.rid,r.store,r.dossier,r.handover,r.n,r.amt,r.by,r.how,r.lines.length,r.total,r.pc,r.applied,r.pen,r.fee,r.out,r2(r.pct*100)/100,r.ready,r.status]);});
+  return out;
+}
+function exportRetailersCSV(){if(!RES.rets.length)return alert('Nothing to export yet.');dlCSV(retTable(),'SCAMP_'+pfSlug()+'_retailers_'+today()+'.csv');}
+function addSheet(wb,name,rows,widths,pctCols){
+  var ws=XLSX.utils.aoa_to_sheet(rows);
+  if(widths)ws['!cols']=widths.map(function(w){return{wch:w};});
+  // number formats
+  var rng=XLSX.utils.decode_range(ws['!ref']);
+  for(var R=1;R<=rng.e.r;R++)for(var C=0;C<=rng.e.c;C++){var a=ws[XLSX.utils.encode_cell({r:R,c:C})];if(a&&a.t==='n'){a.z=(pctCols&&pctCols.indexOf(C)>-1)?'0.0%':'#,##0.00';}}
+  // keep IDs as numbers formatted without decimals
+  ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:Math.max(1,rng.e.r),c:rng.e.c}})};
+  XLSX.utils.book_append_sheet(wb,ws,name.slice(0,31));
+  return ws;
+}
+function idsAsText(rows,cols){rows.forEach(function(r,i){if(!i)return;cols.forEach(function(c){if(r[c]!==undefined&&r[c]!=='')r[c]=String(r[c]);});});return rows;}
+function exportWorkbook(){
+  if(!libsOk())return;if(!RES.cos.length&&!RES.lines.length)return alert('Nothing to export yet.');
+  var wb=XLSX.utils.book_new(),st=S(),C=RES.cos,ready=C.filter(function(c){return c.ready;});
+  var lastData=RES.lines.reduce(function(m,l){return l.date>m?l.date:m;},'');
+  var ov=[['SCAMP<>AKS Reconciliation: '+PF[cur].name+' (SCAMP account '+PF[cur].account+')'],[],
+    ['Data as at',dmy(lastData)],['Built on',dmy(today())],['Ready-to-mark-as-paid threshold',RES.thr],[],
+    ['Retailers handed over',RES.rets.length],['Checkouts handed over',C.length],['Principal handed over (€)',r2(sum(C,'amt'))],
+    ['Total amount recovered (€)',r2(sum(RES.lines,'amt'))],['  collected by SCAMP – nous (€)',r2(sum(RES.lines.filter(function(l){return !l.vous;}),'amt'))],['  collected by AKS / brand – vous (€)',r2(sum(RES.lines.filter(function(l){return l.vous;}),'amt'))],
+    ['Principal applied to checkouts (€)',r2(sum(C,'p'))],['Penalty / €40 fees collected (€)',r2(sum(RES.lines,'pen'))],['SCAMP fees HT (€)',r2(sum(RES.lines,'fee'))],
+    ['% recovered (principal applied / handed over)',sum(C,'amt')?r2(sum(C,'p')/sum(C,'amt')*10000)/10000:0],
+    ['Checkouts ready to mark as paid',ready.length],['  amount handed over on those (€)',r2(sum(ready,'amt'))],[],
+    ['Sources'],['Claims handed over',st.hoFile],['SCAMP extracts',st.collFiles.map(function(f){return f.name;}).join(', ')+(st.dosFile?', '+st.dosFile:'')],
+    ['Relevés',Object.keys(st.rels).map(function(k){return st.rels[k].file||('relevé '+k+' (manual)');}).join(', ')],['Invoices',Object.keys(st.invs).map(function(k){return st.invs[k].file||('invoice '+k);}).join(', ')],[],
+    ['Rule','Each SCAMP collection\'s principal (Rub. 1), in date order: (1) to an open order of the retailer with exactly that amount; (2) else to an open checkout with exactly that amount; (3) else to the oldest due checkout first, each fully before the next. Penalty / €40 fees and SCAMP fees follow the principal.']];
+  var ws=XLSX.utils.aoa_to_sheet(ov);ws['!cols']=[{wch:44},{wch:90}];
+  ['B5','B16'].forEach(function(a){if(ws[a])ws[a].z='0.0%';});
+  for(var r=9;r<=18;r++){var a=ws['B'+r];if(a&&a.t==='n'&&r!==16&&r!==17)a.z='#,##0.00';}
+  XLSX.utils.book_append_sheet(wb,ws,'Overview');
+  addSheet(wb,'For tech reconciliation',idsAsText(techTable(),[0,2]),[12,24,10,28,15,12,12,9,12,16,22,40,16,12,12,18,22],[7]);
+  addSheet(wb,'Checkout reconciliation',idsAsText(checkoutRows(C),[0,1]),[12,10,28,15,24,12,12,13,13,9,13,13,13,13,16,26,40,16,20,10,26],[9]);
+  addSheet(wb,'Retailer reconciliation',idsAsText(retTable(),[0,2]),[10,28,10,14,10,13,16,30,10,13,13,13,13,12,13,9,10,28],[15]);
+  addSheet(wb,'Relevés & invoices',relTable(),[10,11,10,14,14,12,12,12,13,13,11,12,15,11,14,12,14,12]);
+  addSheet(wb,'Collections',idsAsText(lineRows(),[0,2,4]),[12,11,10,28,10,16,14,13,13,13,13,11,10,11,9,10,26,24,18,30,8]);
+  XLSX.writeFile(wb,'SCAMP_'+pfSlug()+'_Reconciliation_'+today()+'.xlsx');
+}
+
+/* ================================================================
+   INIT
+   ================================================================ */
+document.querySelectorAll('.upload-zone').forEach(function(z){
+  z.addEventListener('dragover',function(){z.classList.add('drag');});
+  ['dragleave','drop'].forEach(function(ev){z.addEventListener(ev,function(){z.classList.remove('drag');});});
+});
+load();
+document.getElementById('pf-direct').classList.toggle('on',cur==='direct');
+document.getElementById('pf-orderpay').classList.toggle('on',cur==='orderpay');
+refresh();
+</script>
+</body>
+</html>
